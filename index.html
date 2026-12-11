@@ -409,10 +409,10 @@ body.low-san #app {
   flex: 0 0 auto;
 }
 .map-container {
-  padding: 6px 8px;
+  padding: 4px 8px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   align-items: center;
 }
 .map-viewport {
@@ -422,13 +422,13 @@ body.low-san #app {
   justify-content: center;
   background: #030905;
   border: 1px solid var(--border);
-  padding: 6px;
+  padding: 4px;
   position: relative;
 }
 .grid-map {
   display: grid;
   grid-template-columns: 20px repeat(17, 25px);
-  grid-template-rows: 15px repeat(13, 21px);
+  grid-template-rows: 14px repeat(13, 20px);
   gap: 1px;
   position: relative;
 }
@@ -441,7 +441,7 @@ body.low-san #app {
 }
 .map-cell {
   width: 25px;
-  height: 21px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -583,10 +583,103 @@ body.low-san #app {
   gap: 2px;
 }
 
+/* Objective Beacon on Fog-of-War Grid */
+.map-cell.quest-beacon {
+  box-shadow: inset 0 0 0 1.5px var(--cyan), 0 0 10px rgba(88, 245, 203, 0.55);
+  z-index: 3;
+  animation: beaconPulse 1.7s infinite;
+}
+.map-cell.fog-0.quest-beacon {
+  background: radial-gradient(circle, rgba(88, 245, 203, 0.22) 0%, #05120c 72%);
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+@keyframes beaconPulse {
+  0%, 100% { box-shadow: inset 0 0 0 1.5px var(--cyan), 0 0 6px rgba(88, 245, 203, 0.45); }
+  50% { box-shadow: inset 0 0 0 2px #a6ffea, 0 0 14px rgba(88, 245, 203, 0.85); }
+}
+
 /* Command Deck (Bottom Center) */
 .deck-panel {
   flex: 1;
   min-height: 220px;
+}
+.story-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  background: linear-gradient(90deg, rgba(88, 245, 203, 0.12), rgba(61, 255, 120, 0.04));
+  border-bottom: 1px solid rgba(88, 245, 203, 0.35);
+  font-size: 11.5px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.story-banner-main {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+.story-ch-badge {
+  color: #03110b;
+  background: var(--cyan);
+  font-weight: 700;
+  font-size: 10.5px;
+  padding: 1px 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.story-goal-text {
+  color: var(--phosphor-bright);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.story-banner-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.npc-speaker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cyan);
+  border: 1px solid rgba(88, 245, 203, 0.45);
+  background: var(--cyan-dim);
+  padding: 1px 7px;
+  margin-bottom: 7px;
+}
+.story-quote {
+  border-left: 2px solid var(--cyan);
+  padding: 4px 10px;
+  margin: 7px 0;
+  background: rgba(88, 245, 203, 0.06);
+  color: #b7ffec;
+  font-style: italic;
+}
+.codex-card {
+  background: var(--bg-panel-2);
+  border: 1px solid rgba(88, 245, 203, 0.3);
+  padding: 7px 9px;
+  margin-bottom: 6px;
+}
+.codex-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  color: var(--cyan);
+  font-weight: 700;
+  font-size: 12px;
+}
+.codex-card-body {
+  font-size: 11.5px;
+  color: var(--phosphor-bright);
+  line-height: 1.55;
 }
 .deck-tabs {
   display: flex;
@@ -1104,6 +1197,7 @@ body.low-san #app {
             <span><b>M</b>月台镇</span>
             <span><b>☢</b>C2实验场</span>
             <span><b>T</b>商队</span>
+            <span><b style="color:var(--cyan);">◎</b>主线信标</span>
             <span><b>░</b>战争迷雾</span>
           </div>
         </div>
@@ -1111,6 +1205,16 @@ body.low-san #app {
 
       <!-- COMMAND DECK -->
       <section class="panel deck-panel">
+        <div class="story-banner" id="storyBanner">
+          <div class="story-banner-main">
+            <span class="story-ch-badge" id="storyChapterBadge">序章</span>
+            <span class="story-goal-text" id="storyGoalText">正在接收终端主线指引...</span>
+          </div>
+          <div class="story-banner-actions">
+            <button class="tbtn sm cyan" id="btnTrackStory" title="在地图上定位当前主线信标或打开对应操作">信标定位</button>
+            <button class="tbtn sm" id="btnStoryBrief" title="查看当前章节完整剧情简报与线索提示">剧情简报</button>
+          </div>
+        </div>
         <div class="deck-tabs" id="deckTabs">
           <button class="deck-tab active" data-tab="area">[1] 区域行动</button>
           <button class="deck-tab" data-tab="bag">[2] 背包与装备</button>
@@ -1730,6 +1834,9 @@ function createInitialState(specials, beginner = false) {
       scans: 0
     },
     achievements: [],
+    codex: ["entry_wakeup"],
+    storySeen: {},
+    ending: "",
     combat: null,
     dead: false,
     deathReason: "",
@@ -1737,6 +1844,344 @@ function createInitialState(specials, beginner = false) {
     logs: []
   };
   return s;
+}
+
+/* =========================================================================
+   4B. NARRATIVE CODEX & DYNAMIC STORY GUIDANCE ENGINE
+   ========================================================================= */
+const CODEX_DB = {
+  entry_wakeup: {
+    title: "档案 #01 · 2241 终端唤醒记录",
+    speaker: "ROBCO 生存终端 // 自动引导",
+    text: "公元 2241 年 2 月 1 日，生命维持舱紧急唤醒完成。你的记忆只剩下刺耳的警报与地下坍塌的轰鸣。这处隐蔽的地洞似乎曾属于另一名幸存者，角落里那扇被铁链封死的内室门后传来微弱的电流声——也许撬开它，就能找到离开这片死地的线索。"
+  },
+  entry_workbench: {
+    title: "档案 #02 · 地洞前主人的便签",
+    speaker: "泛黄纸条 // 工作台抽屉",
+    text: "“如果你撬开了这扇门，说明我没能从西北边的山洞回来。熔炉管道堵住了，旧电脑也烧了板子……但我昨晚在西北方向 (06,04) 的幽暗山洞深处看见了火光和另一个活人的影子。千万记得带火把，洞里的黑暗会吞噬理智。”"
+  },
+  entry_cave: {
+    title: "档案 #03 · 山洞遗书与皮革残图",
+    speaker: "遇难旅人遗物 // 幽暗山洞",
+    text: "遗体身旁的岩壁用匕首刻着歪斜的字迹：“请把我的遗物带回小镇……巨蛇堵住了退路。”沾血的皮革地图上清晰标出了东方【废墟小镇 (11,05)】与南方【幸存者村庄 (09,09)】的路线，背面还有一行小字：“他们说东南沙漠底下埋着战前 7 号避难所。”"
+  },
+  entry_farmer: {
+    title: "档案 #04 · 废墟农夫的最后日记",
+    speaker: "破旧日记本 // 废墟小镇",
+    text: "“强盗们又来了，他们抢走了所有的肉干和净水，把镇子烧成了白地。活下来的人决定连夜往南撤离，在 (09,09) 的低洼绿洲重搭营地。我把种植笔记和几把农具藏在木屋地板下，愿后来者能在这片死土里种出活命的土豆。”"
+  },
+  entry_village: {
+    title: "档案 #05 · 村口老人的沙漠秘闻",
+    speaker: "幸存者村庄 · 老人",
+    text: "“小伙子，你真替我们摆平了强盗？那件战前防辐射服归你了。东南辐射沙漠 (14,09) 的沙丘底下埋着【7 号避难所】的圆盘气密门。几年前我路过时，还能听见里面电台发出绝望的求救声……后来，就只剩盖革计数器的尖啸了。”"
+  },
+  entry_vault7: {
+    title: "档案 #06 · 7号避难所监管日志（加密还原）",
+    speaker: "VAULT-07 监管主控终端",
+    text: "“……检测到反应堆核心泄露，故障无法排除。人员未在规定时间内撤离，通道封锁进程受阻。向周边发出求救信号，确认在东南方【月台镇 (13,11)】坐标被接收，但对方未给予任何回应……收到监督员权限强制封锁指令，室内剩余人数：196。封锁完成。”"
+  },
+  entry_mask: {
+    title: "档案 #07 · 灰色面具人的低语",
+    speaker: "无脸面具人 // 月台镇阴影",
+    text: "“有意思，你终于又走到了这一步。这次花了多长时间？196 条人命换来的冷漠，两个站台之间的仇恨，还有你身上这副新的躯壳……轮回网仍在运转。拿着这张【C2 实验场磁卡】，去东北方 (15,02) 看看一切的起点吧。”"
+  },
+  entry_c2: {
+    title: "档案 #08 · C2实验场：火种协议与轮回真相",
+    speaker: "C2 绝密数据库 // 最终解密",
+    text: "C2 实验场是战前最后的社会延续与生态净世节点。‘火种核心’足以净化整片废土的辐射尘，但守卫系统将所有未经授权的幸存者视作污染源并不断重置实验样本。随着核心守护者倒下，废土的命运第一次交回人类自己手中。"
+  }
+};
+
+function ensureStateDefaults(s) {
+  if (!s) return;
+  if (!Array.isArray(s.codex)) s.codex = ["entry_wakeup"];
+  if (!s.storySeen || typeof s.storySeen !== "object") s.storySeen = {};
+  if (typeof s.ending !== "string") s.ending = "";
+}
+
+function unlockCodex(id, announce = true) {
+  ensureStateDefaults(G);
+  if (!CODEX_DB[id] || G.codex.includes(id)) return;
+  G.codex.push(id);
+  if (announce) {
+    addLog("story", `📂 解锁终端档案：【${CODEX_DB[id].title}】（可在[4]任务与线索中随时重温）`);
+  }
+}
+
+function getCompassDir(tx, ty) {
+  const dx = tx - G.x;
+  const dy = ty - G.y;
+  if (dx === 0 && dy === 0) return "就在当前坐标";
+  const ns = dy < 0 ? "北" : (dy > 0 ? "南" : "");
+  const ew = dx > 0 ? "东" : (dx < 0 ? "西" : "");
+  const dist = Math.abs(dx) + Math.abs(dy);
+  return `${ew}${ns}方向，直线/曼哈顿距离 ${dist} 格`;
+}
+
+function getActiveDirective() {
+  ensureStateDefaults(G);
+  const f = G.flags;
+  const fac = G.facilities;
+
+  // Chapter 0: Wake up & unlock workbench
+  if (fac.workbench === 0) {
+    const hasCrowbar = (G.bag.crowbar || 0) > 0;
+    const stoneOwn = getOwnedCount("stone", true);
+    const metalOwn = getOwnedCount("metal", true);
+    let stepText = "";
+    let actionType = "map";
+    let target = { x: HOME_X, y: HOME_Y, label: "地洞庇护所" };
+    if (hasCrowbar) {
+      stepText = (G.x === HOME_X && G.y === HOME_Y)
+        ? "已持有【撬棍】！在下方点击「用撬棍撬开」锁住的铁门。"
+        : "已持有【撬棍】！返回地洞庇护所 (08,06) 撬开锁住的铁门。";
+    } else if (stoneOwn >= 2 && metalOwn >= 4) {
+      stepText = "材料已齐！打开 [3]制作与庇护所 → 随身手工，打造【撬棍】。";
+      actionType = "craft_hand";
+    } else {
+      stepText = `外出荒野拾荒/采集，筹齐 金属(${metalOwn}/4) 与 石块(${stoneOwn}/2) 以打造【撬棍】。`;
+      target = { x: HOME_X - 1, y: HOME_Y, label: "庇护所周边荒野" };
+    }
+    return {
+      ch: "序章 · 地洞苏醒",
+      short: stepText,
+      target,
+      actionType,
+      briefTitle: "序章简报 // 地洞苏醒",
+      speaker: "ROBCO 生存终端 · 紧急引导",
+      brief: `你在隐蔽的地洞庇护所 (08,06) 中苏醒。内室的铁门被铁链封死，门后传出微弱的机械电流声。<br><div class="story-quote">“第一步先活下去，第二步撬开那扇门。外面的荒野有枯枝和碎石，尽量在天黑前回来。”</div><b>当前推进步骤：</b><br>1. 点击地图邻近的荒野格进行拾荒，收集至少 <b>2 块石块</b>（初始已自带 5 份金属）。<br>2. 切至 <b>[3] 制作与庇护所 → 随身手工</b> 打造一把【撬棍】。<br>3. 回到地洞庇护所 (08,06) 撬开铁门，解锁工作台、旧电脑与熔炉！`
+    };
+  }
+
+  // Chapter 1: Cave Shadow
+  if (!f.caveShadowDone) {
+    const ready = hasLightSource() || getStat("perception") >= 6;
+    const short = !ready
+      ? "随身手工打造【火把】（需木头2、干草3）或提升感知≥6，准备探查西北山洞 (06,04)。"
+      : (G.x === 6 && G.y === 4
+        ? "已抵达幽暗山洞 (06,04)！点击下方「进入 / 交互【山洞深处阴影】」。"
+        : "循着前主人的便签，前往西北方【幽暗山洞 (06,04)】调查深处阴影。");
+    return {
+      ch: "第一章 · 暗影遗书",
+      short,
+      target: { x: 6, y: 4, label: "山洞深处阴影" },
+      actionType: !ready ? "craft_hand" : "map",
+      briefTitle: "第一章简报 // 暗影遗书",
+      speaker: "地洞前主人的便签",
+      brief: `撬开铁门后，你在工作台抽屉里发现了一张泛黄便签，提及西北山洞 (06,04) 藏着另一名幸存者的踪迹。<br><div class="story-quote">“千万记得带火把，洞里的黑暗会吞噬理智，而且深处藏着不止一双眼睛。”</div><b>当前推进步骤：</b><br>1. 建议先做一把【火把】驱散黑暗（若感知 ≥ 6 也可直接洞悉阴影），顺手打造一把防身武器。<br>2. 朝地图西北方的青色信标 <b>◎ (06,04)</b> 推进，揭开沿途迷雾。<br>3. 抵达后调查【山洞深处阴影】，获取皮革地图与新区域坐标。`
+    };
+  }
+
+  // Chapter 2: Ruins Town
+  if (!f.ruinsFarmerDone) {
+    const short = (G.x === 11 && G.y === 5)
+      ? "已抵达废墟小镇 (11,05)！点击下方交互探索空木屋群与农夫日记。"
+      : "根据沾血皮革地图，前往东方【废墟小镇 (11,05)】搜查旧木屋群与幸存者去向。";
+    return {
+      ch: "第二章 · 倾颓之镇",
+      short,
+      target: { x: 11, y: 5, label: "废墟空木屋群" },
+      actionType: "map",
+      briefTitle: "第二章简报 // 倾颓之镇",
+      speaker: "遇难旅人的皮革残图",
+      brief: `山洞遗体怀里的皮革地图指向了东方的旧时代小镇废墟 (11,05)。你可以顺便用武力或陷阱解决山洞巨蛇（毒牙可换大笔矿石），也可以先直奔废墟寻找生存典籍与农具。<br><div class="story-quote">“小镇被洗劫一空，但农夫留下的日记与埋在土里的书，是你在废土站稳脚跟的关键。”</div><b>当前推进步骤：</b><br>1. 向地图东方青色信标 <b>◎ (11,05)</b> 前进。<br>2. 在【废墟空木屋群】中搜索旧木屋与农夫小屋，大幅提升技术并获取农具、种子。`
+    };
+  }
+
+  // Chapter 3: Village & Robber Camp
+  if (!f.villageHelped) {
+    const hasBadge = (G.bag.robberHead || 0) > 0;
+    const hasMeat = (G.bag.dryMeat || 0) >= 15;
+    let target = { x: 9, y: 9, label: "幸存者村庄" };
+    let short = "";
+    if (hasBadge || hasMeat) {
+      short = (G.x === 9 && G.y === 9)
+        ? "已具备交付条件！在村庄与【村长】交付强盗徽章或肉干，换取防辐射服与7号避难所坐标。"
+        : "已拿到强盗徽章/足够肉干！返回南方【幸存者村庄 (09,09)】向村长复命。";
+    } else if (G.grid[3][3].fog > 0 && !f.robberDefeated) {
+      target = { x: 3, y: 3, label: "强盗头子营地" };
+      short = (G.x === 3 && G.y === 3)
+        ? "已抵达强盗营地 (03,03)！点击下方与强盗头子开战或魅力≥6交涉。"
+        : "前往西北丛林【强盗头子营地 (03,03)】夺取徽章（或囤积15份肉干）以援助村庄。";
+    } else {
+      short = (G.x === 9 && G.y === 9)
+        ? "已抵达幸存者村庄 (09,09)！点击下方与村民对话打探强盗与沙漠避难所线索。"
+        : "循着农夫日记的撤离路线，前往南方【幸存者村庄 (09,09)】寻找活人聚落。";
+    }
+    return {
+      ch: "第三章 · 绿洲与掠夺者",
+      short,
+      target,
+      actionType: "map",
+      briefTitle: "第三章简报 // 绿洲与掠夺者",
+      speaker: "废墟农夫的撤离记录",
+      brief: `废墟居民连夜逃往了南方 (09,09) 的低洼绿洲。那里的老人知晓战前【7 号避难所】的秘密，但村庄正受西北丛林 (03,03) 武装强盗的威胁。<br><div class="story-quote">“强盗头子凶狠贪婪，但如果你魅力够高(≥6)，或许不费一枪一弹就能逼他交出物资。”</div><b>当前推进步骤：</b><br>1. 前往南方 <b>◎ (09,09)</b> 幸存者村庄了解委托（还能与拾荒者、猎人长期易货）。<br>2. 击败或说服西北 <b>(03,03)</b> 强盗头子拿到【强盗徽章】（或筹集 15 份肉干）。<br>3. 回村庄复命，获赠【防辐射服】并解锁 7 号避难所坐标！`
+    };
+  }
+
+  // Chapter 4: Vault 7
+  if (!f.vault7TerminalDone) {
+    const wearingRad = hasRadImmune();
+    const short = !wearingRad
+      ? "请先在 [2]背包与装备 中穿戴【防辐射服】，再前往东南沙漠【7号避难所 (14,09)】！"
+      : (G.x === 14 && G.y === 9
+        ? "已抵达7号避难所 (14,09)！搜寻僵尸获取身份卡（或技术≥45）以接入主控终端。"
+        : "穿戴防辐射服穿越东南辐射沙漠，探查【7号避难所 (14,09)】主控室！");
+    return {
+      ch: "第四章 · 196 人的封锁",
+      short,
+      target: { x: 14, y: 9, label: "7号避难所主控室" },
+      actionType: !wearingRad ? "bag" : "map",
+      briefTitle: "第四章简报 // 196 人的封锁",
+      speaker: "村口老人的沙漠地图",
+      brief: `老人在地图东南沙漠 (14,09) 圈出了废弃的【7 号避难所】。沙漠炎热缺水，避难所内部更是反应堆泄露的重度辐射区。<br><div class="story-quote">“穿好防辐射服，带足净水和弹药。那里面游荡的僵尸，曾经都是求救无门的避难所居民。”</div><b>当前推进步骤：</b><br>1. 务必穿戴【防辐射服】（或备足辐尔康），并带足饮用水穿越沙漠。<br>2. 抵达 <b>◎ (14,09)</b> 7 号避难所，主动搜寻僵尸夺取【避难所身份卡】（或技术 ≥ 45 强行破解）。<br>3. 接入主控终端导出《7 号监管日志》，追踪曾收到求救信号的神秘坐标！`
+    };
+  }
+
+  // Chapter 5: Station Town & The Masked Man
+  if (!f.stationResolved) {
+    const short = (G.x === 13 && G.y === 11)
+      ? "已抵达月台镇 (13,11)！交付 净水×10 + 蜥蜴皮×8（或魅力≥8说服）调停危机并面见灰面具人。"
+      : "追寻 7 号避难所的求救信号，前往南方地下【月台镇 (13,11)】查明真相。";
+    return {
+      ch: "第五章 · 地下月台与灰面具",
+      short,
+      target: { x: 13, y: 11, label: "月台镇地下站" },
+      actionType: "map",
+      briefTitle: "第五章简报 // 地下月台与灰面具",
+      speaker: "VAULT-07 监管主控日志",
+      brief: `7 号避难所连续发出的 20 次求救信号被东南地铁隧道中的【月台镇 (13,11)】接收，却石沉大海。如今月台镇内部也因水源短缺与沙漠蜥蜴妖袭击陷入激烈对立。<br><div class="story-quote">“在站台最暗的角落，一名戴无脸灰面具的风衣客正等待着那个打破僵局的人。”</div><b>当前推进步骤：</b><br>1. 前往 <b>◎ (13,11)</b> 月台镇调查站台危机。<br>2. 在沙漠猎杀蜥蜴妖集齐 <b>8 份蜥蜴皮</b> 并制备 <b>10 份净水</b>（或依靠 <b>魅力 ≥ 8</b> 调停）。<br>3. 化解月台镇矛盾，从面具人手中接过【C2 实验场磁卡】与【激光步枪】！`
+    };
+  }
+
+  // Chapter 6: Lab C2 Finale
+  if (!f.c2Won) {
+    const short = (G.x === 15 && G.y === 2)
+      ? "已抵达 C2 实验场 (15,02)！状态补满后刷卡开启核心闸门，决战【C2核心守护者】！"
+      : "携带【C2实验场磁卡】与最强武装，向东北绝密区【C2实验场 (15,02)】进发！";
+    return {
+      ch: "终章 · 火种重启",
+      short,
+      target: { x: 15, y: 2, label: "C2实验场核心区" },
+      actionType: "map",
+      briefTitle: "终章简报 // 火种重启",
+      speaker: "灰色面具人 · 最终试炼",
+      brief: `面具人的话语仍在耳畔回响——“轮回网仍在运转”。东北深处的【C2 实验场 (15,02)】是强辐射与重型机械守卫把守的绝密设施，也是废土一切谜团的终点。<br><div class="story-quote">“整备动力装甲/防辐射服、激光或高斯步枪、充足的能量电池与治疗针。这一次，亲自改写终局。”</div><b>当前推进步骤：</b><br>1. 建议技术达标后在庇护所备好顶级护甲、远程能量/高斯武器与至少 3 支治疗针。<br>2. 沿东北方向推进至青色信标 <b>◎ (15,02)</b> C2 实验场。<br>3. 刷卡进入火种大厅，击败【C2 核心守护者】，抉择废土的最终命运！`
+    };
+  }
+
+  // Epilogue
+  return {
+    ch: "后日谈 · 新生纪元",
+    short: `主线已通关（结局：${G.ending || "火种重燃"}）！可自由探索剩余迷雾、收集全成就与完善庇护所。`,
+    target: null,
+    actionType: "quest",
+    briefTitle: "后日谈 // 新生纪元",
+    speaker: "ROBCO 生存终端 · 自由模式",
+    brief: `你已攻克 C2 实验场并完成了主线旅程（当前结局：<b>${G.ending || "火种重燃"}</b>）。<br>你仍可以继续留在这片废土中揭开 100% 战争迷雾、搜刮隐藏军用补给箱、打造全套顶级装备并解锁全部 ${ACHIEVEMENTS.length} 项成就！`
+  };
+}
+
+function renderStoryBanner() {
+  const dir = getActiveDirective();
+  document.getElementById("storyChapterBadge").textContent = dir.ch;
+  document.getElementById("storyGoalText").textContent = dir.short;
+  const trackBtn = document.getElementById("btnTrackStory");
+  if (dir.actionType === "craft_hand") trackBtn.textContent = "前往制作";
+  else if (dir.actionType === "bag") trackBtn.textContent = "打开背包";
+  else if (dir.target) trackBtn.textContent = `定位(${pad2(dir.target.x)},${pad2(dir.target.y)})`;
+  else trackBtn.textContent = "查看档案";
+}
+
+function showChapterBriefing() {
+  const dir = getActiveDirective();
+  const dirHint = dir.target
+    ? `<div style="margin-top:8px;padding:6px 8px;border:1px solid var(--cyan);background:var(--cyan-dim);font-size:11.5px;color:var(--cyan);">
+        📡 信标坐标：<b>(${pad2(dir.target.x)},${pad2(dir.target.y)}) ${dir.target.label}</b>（位于你当前位置的 ${getCompassDir(dir.target.x, dir.target.y)}）
+      </div>`
+    : "";
+  openModal(dir.briefTitle, `
+    <div class="npc-speaker">${dir.speaker}</div>
+    <div class="lore-box" style="font-size:12.5px;">${dir.brief}</div>
+    ${dirHint}
+  `, dir.target ? [
+    { label: "在地图上脉冲标出信标", cls: "cyan", onClick: () => { closeModal(); trackActiveDirective(); } },
+    { label: "知道了", cls: "primary", onClick: () => closeModal() }
+  ] : []);
+}
+
+function trackActiveDirective() {
+  if (G.dead) return;
+  const dir = getActiveDirective();
+  SFX.scan();
+  if (dir.actionType === "craft_hand") {
+    activeDeckTab = "craft";
+    activeCraftCat = "hand";
+    renderDeck();
+    addLog("story", `🧭 指引跳转：已打开【随身手工】界面，请按指引打造关键工具。`);
+    return;
+  }
+  if (dir.actionType === "bag") {
+    activeDeckTab = "bag";
+    activeBagFilter = "gear";
+    renderDeck();
+    addLog("story", `🧭 指引跳转：已打开【背包与装备】，请先装备防辐射服再深入辐射区。`);
+    return;
+  }
+  if (!dir.target) {
+    activeDeckTab = "quest";
+    renderDeck();
+    return;
+  }
+  const { x, y, label } = dir.target;
+  const compass = getCompassDir(x, y);
+  addLog("story", `📡 主线信标已锁定：【${label}】(${pad2(x)},${pad2(y)})，位于你当前位置的 ${compass}。`);
+  const cell = document.querySelector(`.map-cell[data-x="${x}"][data-y="${y}"]`);
+  if (cell) {
+    cell.classList.remove("scan-ping");
+    void cell.offsetWidth;
+    cell.classList.add("scan-ping");
+  }
+  // If already standing on target with a landmark, immediately open area tab
+  if (G.x === x && G.y === y) {
+    activeDeckTab = "area";
+    renderDeck();
+  }
+}
+
+function checkStoryTriggers(tile) {
+  ensureStateDefaults(G);
+  const s = G.storySeen;
+  // First step out of shelter
+  if (!s.firstOut && (G.x !== HOME_X || G.y !== HOME_Y)) {
+    s.firstOut = true;
+    addLog("story", "📻 终端杂音闪过：“地表空气含尘量偏高……先就近在荒野搜集石块和枯枝，凑齐材料做把撬棍，回到地洞撬开内室铁门。”");
+  }
+  // First biome environmental story cues
+  const biomeCue = {
+    cave:    "📻 踏入幽暗山洞：空气阴冷潮湿，没有【火把】或【夜视仪】时黑暗会持续侵蚀理智。",
+    ruins:   "📻 踏入废墟小镇：倒塌的招牌被风沙磨白，这里藏着大量旧金属、电子废料与昔日居民的线索。",
+    forest:  "📻 踏入变异丛林：畸变树冠遮天蔽日，草药繁茂，但野狼与猛虎的嚎叫就在不远处回荡。",
+    desert:  "📻 踏入辐射沙漠：热浪滚滚，水分正加速蒸发！请随时留意干渴值并采集仙人掌补水。",
+    vault7:  "📻 盖革计数器发出刺耳爆鸣！7 号避难所反应堆正在泄露，未穿【防辐射服】切勿久留。",
+    station: "📻 潮湿的锈铁味扑面而来——废弃地铁隧道内亮着昏黄的灯光，这就是传说中的月台镇。",
+    lab_c2:  "📻 绝密警报响起：“欢迎回到 C2 实验场，样本编号 2241。”前方即是废土一切秘密的终点。"
+  };
+  if (biomeCue[tile.biome] && !s["biome_" + tile.biome]) {
+    s["biome_" + tile.biome] = true;
+    addLog("story", biomeCue[tile.biome]);
+  }
+  // Proximity alert when adjacent to an unfinished story landmark
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  for (const [dx, dy] of dirs) {
+    const nx = G.x + dx, ny = G.y + dy;
+    if (nx < 0 || nx >= MAP_W || ny < 0 || ny >= MAP_H) continue;
+    const nt = G.grid[ny][nx];
+    if (nt.landmark && nt.biome !== "home" && !nt.landmark.done && !s["near_" + nt.landmark.id]) {
+      s["near_" + nt.landmark.id] = true;
+      addLog("story", `📡 终端探测到近距离剧情信号：【${nt.landmark.name}】就在相邻坐标 (${pad2(nx)},${pad2(ny)})，踏入即可交互！`);
+    }
+  }
 }
 
 function formatClock(ms) {
@@ -2216,6 +2661,7 @@ function moveStep(dx, dy) {
 
   const lmNote = target.landmark ? ` — 发现地标【${target.landmark.name}】` : "";
   addLog("explore", `移动至 (${pad2(nx)},${pad2(ny)}) ${biome.name}${wasUnexplored ? " [迷雾已揭开]" : ""}${lmNote}。`);
+  checkStoryTriggers(target);
 
   // Auto-save whenever returning home
   if (nx === HOME_X && ny === HOME_Y) {
@@ -2944,43 +3390,51 @@ function finishCombatVictory() {
 function openLandmarkEvent(lmId) {
   if (G.dead || G.combat) return;
   SFX.click();
+  const reqTag = (ok, txt) => ok ? `[✓ ${txt}]` : `[✗ ${txt}]`;
 
   if (lmId === "cave_shadow") {
     if (G.flags.caveShadowDone && G.flags.snakeKilled) {
-      openModal("幽暗山洞深处", `<div class="lore-box">山洞深处已经清理干净，留下的只有滴水的回声。</div>`);
+      openModal("幽暗山洞深处", `<div class="npc-speaker">山洞遗迹 · 已探明</div><div class="lore-box">山洞深处已经清理干净，留下的只有水珠滴落岩壁的回声。岩壁上那句“请带回我的遗物”依旧清晰。</div>`);
       return;
     }
     if (!G.flags.caveShadowDone) {
       const canSee = hasLightSource() || getStat("perception") >= 6;
-      openModal("山洞深处的阴影", `
+      openModal("山洞深处的阴影 // 第一章关键节点", `
+        <div class="npc-speaker">幽暗山洞 (06,04) · 阴影角落</div>
         <div class="lore-box">
           ${canSee
-            ? "借助照明与敏锐的感知，你在阴影中发现了一具早已风干的旅人遗体。他身旁刻着一行字：<i>“请带回我的遗物……”</i><br>遗体怀里藏着一张泛黄的皮革地图，标记着东方【废墟小镇】与南方【幸存者村庄】的方位。但就在你靠近时，洞穴深处传来嘶嘶的吐信声！"
-            : "山洞深处漆黑一片，似乎躺着什么东西，但你看不清。携带【火把】或拥有【感知≥6】即可探查。"}
+            ? `火光与敏锐的感知撕开了洞窟深处的浓雾。角落里躺着一具早已风干的旅人遗体，身旁岩壁刻着歪斜的求救遗言：<div class="story-quote">“请带回我的遗物……巨蛇堵住了洞口，小镇的人往南逃了。”</div>他在怀里紧紧护着一张泛黄的皮革地图，标明了东方【废墟小镇 (11,05)】与南方【幸存者村庄 (09,09)】的坐标。就在你俯身时，矿道深处传来低沉的嘶嘶吐信声！`
+            : `山洞深处伸手不见五指，空气中弥漫着血腥与腐败气息，似乎躺着什么东西，但你看不清细节。<br><br><b>探索提示：</b>需要携带【火把】或在 [3]随身手工 制作火把（也可通过提升 <b>感知 ≥ 6</b> 直接洞悉）。`}
         </div>
       `, canSee ? [
-        { label: "搜查遗物并惊动巨蛇", cls: "primary", onClick: () => {
+        { label: "搜查遗物与皮革地图（解锁第二章线索）", cls: "primary", onClick: () => {
           G.flags.caveShadowDone = true;
           addItem("dagger_1", 1);
           addItem("book_1", 1);
-          // Reveal Ruins & Village coordinates on map!
           G.grid[5][11].fog = Math.max(G.grid[5][11].fog, 1);
           G.grid[9][9].fog = Math.max(G.grid[9][9].fog, 1);
-          addLog("story", "获得【铁匕首】与【生存手册】！地图上已标记废墟小镇(11,05)与村庄(09,09)的大致坐标。");
+          unlockCodex("entry_cave");
+          addLog("story", "获得【铁匕首】与【生存手册】！皮革残图已标记东方废墟小镇(11,05)与南方村庄(09,09)。");
           closeModal();
           renderAll();
+          showChapterBriefing();
         }}
-      ] : []);
+      ] : [
+        { label: "去 [3]随身手工 打造火把", cls: "cyan", onClick: () => { closeModal(); activeDeckTab = "craft"; activeCraftCat = "hand"; renderDeck(); } },
+        { label: "稍后再来", cls: "", onClick: () => closeModal() }
+      ]);
       return;
     }
     if (!G.flags.snakeKilled) {
-      openModal("山洞巨蛇", `
-        <div class="lore-box">一条变异巨蛇盘踞在矿道尽头，吐着猩红信子盯着你。</div>
+      const trapOk = G.tech >= 18 && getOwnedCount("metal") >= 6 && getOwnedCount("part") >= 4;
+      openModal("山洞巨蛇 // 支线讨伐", `
+        <div class="npc-speaker">变异领主 · 山洞巨蛇</div>
+        <div class="lore-box">一条水桶粗细的变异巨蛇盘踞在矿道尽头，猩红信子吞吐不定。击败它获得的【巨蛇毒牙】可以交给南方村庄的矿工换取丰厚矿石与瓶盖。</div>
       `, [
-        { label: "拔出武器迎战巨蛇", cls: "danger", onClick: () => { closeModal(); startCombat("snake_1", "snake_1"); renderAll(); } },
-        { label: "布置金属陷阱斩杀 (需技术≥18, 金属×6, 零件×4)", cls: "cyan", onClick: () => {
-          if (G.tech < 18 || !consumeMaterials({ metal: 6, part: 4 })) {
-            SFX.warn(); addLog("warn", "技术或材料不足，无法布置陷阱。"); return;
+        { label: "拔出武器迎战巨蛇（距离战斗）", cls: "danger", onClick: () => { closeModal(); startCombat("snake_1", "snake_1"); renderAll(); } },
+        { label: `布置机簧陷阱智杀 ${reqTag(trapOk, "技术≥18 金属×6 零件×4")}`, cls: "cyan", onClick: () => {
+          if (!trapOk || !consumeMaterials({ metal: 6, part: 4 })) {
+            SFX.warn(); addLog("warn", "技术或背包材料不足，无法布置机簧陷阱。"); return;
           }
           G.flags.snakeKilled = true;
           addItem("snakeTeeth", 1); addItem("meat", 10);
@@ -2996,28 +3450,33 @@ function openLandmarkEvent(lmId) {
   if (lmId === "ruins_houses") {
     const btns = [];
     if (!G.flags.ruinsBookDone) {
-      btns.push({ label: "搜索旧木屋 (获取生存典籍与建材)", cls: "primary", onClick: () => {
+      btns.push({ label: "搜索坍塌旧木屋（获取【土里的书】与木材/金属）", cls: "primary", onClick: () => {
         G.flags.ruinsBookDone = true;
         addItem("book_cave", 1); addItem("wood", 12); addItem("metal", 6);
         SFX.good();
-        addLog("story", "在坍塌的木屋地板下挖出了【土里的书】和一批旧建材！");
+        addLog("story", "在坍塌的木屋地板下挖出了【土里的书】和一批旧建材！记得在背包中使用它来提升技术。");
         closeModal(); renderAll();
       }});
     }
     if (!G.flags.ruinsFarmerDone) {
-      btns.push({ label: "查看农夫小屋 (获取农具与技术+6)", cls: "cyan", onClick: () => {
+      btns.push({ label: "翻找农夫小屋（读日记解锁第三章 · 技术+6 · 获锄头/斧头）", cls: "cyan", onClick: () => {
         G.flags.ruinsFarmerDone = true;
         addItem("hoe", 1); addItem("axe", 1); addItem("patato", 4); addItem("seed", 5);
         G.tech += 6;
+        G.grid[9][9].fog = Math.max(G.grid[9][9].fog, 1);
+        unlockCodex("entry_farmer");
         SFX.good();
-        addLog("story", "在农夫日记中学到了废土种植法（技术+6），并获得【锄头】【斧头】与土豆种子！");
+        addLog("story", "读完农夫日记，学会废土种植法（技术+6），并获得【锄头】【斧头】与土豆种子！居民撤离方向指向南方村庄(09,09)。");
         closeModal(); renderAll();
+        showChapterBriefing();
       }});
     }
-    openModal("废墟小镇 · 空木屋群", `
+    openModal("废墟小镇 · 空木屋群 // 第二章关键节点", `
+      <div class="npc-speaker">旧时代小镇废墟 (11,05)</div>
       <div class="lore-box">
-        这曾是一座生机勃勃的小镇，如今只剩倾颓的木屋与杂草。从遗留痕迹看，居民曾仓皇向南撤离（坐标 09,09）。
-        ${G.flags.ruinsBookDone && G.flags.ruinsFarmerDone ? "<br><br>屋内的有价值物品已全部搜刮完毕。" : ""}
+        断壁残垣在风中呜咽，焦黑的门框记录着强盗洗劫的惨状。泥地上仍能辨认出居民们连夜向南撤离（坐标 <b>09,09</b>）的车辙印。
+        <div class="story-quote">“把书埋进土里，把希望留给还愿意活下去的人。”</div>
+        ${G.flags.ruinsBookDone && G.flags.ruinsFarmerDone ? "<b>屋内的日记、典籍与农具已全部搜寻完毕，请顺着脚印前往南方村庄 (09,09)。</b>" : ""}
       </div>
     `, btns);
     return;
@@ -3026,7 +3485,7 @@ function openLandmarkEvent(lmId) {
   if (lmId === "village_hub") {
     const btns = [];
     if (G.bag.snakeTeeth > 0) {
-      btns.push({ label: "【矿工】交付巨蛇毒牙 → 换取矿石×20 & 瓶盖×40", cls: "primary", onClick: () => {
+      btns.push({ label: "【矿工】交付巨蛇毒牙 → 换取矿石×20 & 瓶盖×40 [✓ 可交付]", cls: "primary", onClick: () => {
         removeItem("snakeTeeth", 1);
         addItem("ore", 20); addItem("cap", 40);
         SFX.good();
@@ -3035,38 +3494,42 @@ function openLandmarkEvent(lmId) {
       }});
     }
     if (!G.flags.villageHelped) {
-      btns.push({ label: "【村长】交付强盗徽章 或 15肉干 → 解锁7号避难所坐标", cls: "cyan", onClick: () => {
+      const canHelp = (G.bag.robberHead || 0) > 0 || (G.bag.dryMeat || 0) >= 15;
+      btns.push({ label: `【村长与老人】交付强盗徽章 或 15肉干 → 获防辐射服与7号避难所坐标 ${reqTag(canHelp, "徽章×1 或 肉干×15")}`, cls: "cyan", onClick: () => {
         if (G.bag.robberHead > 0) removeItem("robberHead", 1);
         else if (G.bag.dryMeat >= 15) removeItem("dryMeat", 15);
-        else { SFX.warn(); addLog("warn", "需要西北丛林【强盗头子】的强盗徽章，或交付15份肉干。"); return; }
+        else { SFX.warn(); addLog("warn", "需要西北丛林(03,03)【强盗头子】的强盗徽章，或交付15份肉干。"); return; }
         G.flags.villageHelped = true;
         G.grid[9][14].fog = Math.max(G.grid[9][14].fog, 1);
         addItem("cap", 60); addItem("radCloth", 1);
+        unlockCodex("entry_village");
         SFX.good();
-        addLog("story", "村民老人感激涕零，将【防辐射服】赠予你，并在地图东南沙漠(14,09)标出了【7号避难所】坐标！");
+        addLog("story", "村口老人郑重将战前【防辐射服】交给你，并在东南沙漠 (14,09) 标出了【7 号避难所】坐标！");
         closeModal(); renderAll();
+        showChapterBriefing();
       }});
     }
-    btns.push({ label: "【拾荒者】用 3份肉干 交换 10份电子废料", cls: "", onClick: () => {
+    btns.push({ label: `【拾荒者】用 3份肉干 换 10份电子废料 ${reqTag((G.bag.dryMeat||0)>=3, `肉干 ${G.bag.dryMeat||0}/3`)}`, cls: "", onClick: () => {
       if (!removeItem("dryMeat", 3)) { SFX.warn(); addLog("warn", "需要肉干 ×3。"); return; }
       addItem("elecWaste", 10);
       SFX.click();
       addLog("explore", "与拾荒者交易：肉干×3 → 电子废料×10。");
       renderAll();
     }});
-    btns.push({ label: "【猎人】用 8份水 交换 12份毛皮", cls: "", onClick: () => {
+    btns.push({ label: `【猎人】用 8份水 换 12份毛皮 ${reqTag((G.bag.water||0)>=8, `水 ${G.bag.water||0}/8`)}`, cls: "", onClick: () => {
       if (!removeItem("water", 8)) { SFX.warn(); addLog("warn", "需要水 ×8。"); return; }
       addItem("fur", 12);
       SFX.click();
       addLog("explore", "与猎人交易：水×8 → 毛皮×12。");
       renderAll();
     }});
-    openModal("幸存者村庄", `
+    openModal("幸存者村庄 // 第三章关键节点", `
+      <div class="npc-speaker">幸存者村庄 (09,09) · 村长与守望老人</div>
       <div class="lore-box">
-        简陋的木栅栏围起一片难得的绿洲。村民们提起西北方丛林(03,03)的强盗咬牙切齿，而村口老人似乎知道东南沙漠深处【7号避难所】的秘密。
+        简陋的木栅栏围起一片难得的绿洲，炊烟袅袅升起。村长向你诉说了家园被毁的惨痛经历，并指出强盗老巢就藏在西北丛林 <b>(03,03)</b>：
+        <div class="story-quote">“如果你能帮我们除掉强盗头子（或带回 15 份肉干救急），村口的老爷子愿意把祖传的【防辐射服】和沙漠地下【7 号避难所】的秘密地图交给你！”</div>
       </div>
     `, btns);
-    // Reveal robber camp hint
     G.grid[3][3].fog = Math.max(G.grid[3][3].fog, 1);
     renderMap();
     return;
@@ -3074,21 +3537,25 @@ function openLandmarkEvent(lmId) {
 
   if (lmId === "robber_camp") {
     if (G.flags.robberDefeated) {
-      openModal("强盗据点", `<div class="lore-box">强盗首领已被摆平，营地空空荡荡，只剩风吹过破旗。</div>`);
+      openModal("强盗据点", `<div class="npc-speaker">强盗营地 (03,03) · 已清剿</div><div class="lore-box">强盗首领已被摆平，营地空空荡荡，只剩风吹过破旗。别忘了带着【强盗徽章】回南方村庄 (09,09) 复命。</div>`);
       return;
     }
-    openModal("强盗头子营地", `
+    const charmOk = getStat("charm") >= 6;
+    openModal("强盗头子营地 // 第三章分支抉择", `
+      <div class="npc-speaker">掠夺者首领 · 强盗头子</div>
       <div class="lore-box">
-        武装强盗的首领扛着步枪冷冷地打量着你：“又一只送上门的肥羊？把值钱的东西交出来！”
+        武装强盗的首领扛着步枪冷笑一声，抬起枪口指着你：
+        <div class="story-quote">“又一只迷路的肥羊？想替那群泥腿子出头？把你身上的水、肉和瓶盖全留下，老子赏你个痛快！”</div>
+        你可以选择武力正面击败他，或者依靠高魅力展开口才交涉，兵不血刃夺回物资。
       </div>
     `, [
-      { label: "正面开战！击败强盗头子", cls: "danger", onClick: () => { closeModal(); startCombat("robber_2", "robber_2"); renderAll(); } },
-      { label: `魅力交涉说服退兵 (需魅力≥6，当前${getStat("charm")})`, cls: "cyan", onClick: () => {
-        if (getStat("charm") < 6) { SFX.warn(); addLog("warn", "魅力不足，强盗头子根本不吃你这一套！"); return; }
+      { label: "正面开战！击败强盗头子（距离战斗）", cls: "danger", onClick: () => { closeModal(); startCombat("robber_2", "robber_2"); renderAll(); } },
+      { label: `以理服人/威慑交涉 ${reqTag(charmOk, `魅力 ${getStat("charm")}/6`)}`, cls: "cyan", onClick: () => {
+        if (!charmOk) { SFX.warn(); addLog("warn", "魅力不足(需≥6)，强盗头子冷笑着拉开了枪栓！"); return; }
         G.flags.robberDefeated = true;
         addItem("robberHead", 1); addItem("dryMeat", 6); addItem("cap", 45);
         SFX.good();
-        addLog("story", "凭借惊人的口才与威慑力，你说服强盗头子交出了掠夺物资与徽章！");
+        addLog("story", "凭借惊人的口才与威慑力，你说服强盗头子交出了掠夺物资与【强盗徽章】！快回村庄 (09,09) 复命吧。");
         closeModal(); renderAll();
       }}
     ]);
@@ -3098,32 +3565,38 @@ function openLandmarkEvent(lmId) {
   if (lmId === "vault7_main") {
     const btns = [];
     if (!G.flags.vault7SafeDone) {
-      btns.push({ label: "撬开监督员保险箱 (需开锁器×1)", cls: "amber", onClick: () => {
-        if (!removeItem("unlocker", 1)) { SFX.warn(); addLog("warn", "需要【开锁器】×1。"); return; }
+      const hasLock = (G.bag.unlocker || 0) >= 1;
+      btns.push({ label: `撬开监督员保险箱（获数据晶片+精神头环） ${reqTag(hasLock, "开锁器×1")}`, cls: "amber", onClick: () => {
+        if (!removeItem("unlocker", 1)) { SFX.warn(); addLog("warn", "需要【开锁器】×1（可在庇护所工作台制造）。"); return; }
         G.flags.vault7SafeDone = true;
         addItem("dataChip", 1); addItem("headring", 1); addItem("radClear", 3);
         SFX.good();
-        addLog("story", "打开保险箱！获得【数据晶片】【精神头环】与辐尔康×3！");
+        addLog("story", "打开监督员保险箱！获得【数据晶片】【精神头环】与辐尔康×3！");
         closeModal(); renderAll();
       }});
     }
     if (!G.flags.vault7TerminalDone) {
-      btns.push({ label: "接入主控终端 (需身份卡 或 技术≥45)", cls: "primary", onClick: () => {
+      const canTerm = (G.bag.key_vault7 || 0) > 0 || G.tech >= 45;
+      btns.push({ label: `接入 VAULT-07 主控终端 ${reqTag(canTerm, "避难所身份卡 或 技术≥45")}`, cls: "primary", onClick: () => {
         if (G.bag.key_vault7 > 0) removeItem("key_vault7", 1);
-        else if (G.tech < 45) { SFX.warn(); addLog("warn", "需要击杀僵尸掉落【避难所身份卡】，或达到技术≥45直接破解！"); return; }
+        else if (G.tech < 45) { SFX.warn(); addLog("warn", "需要在此地主动搜寻僵尸掉落【避难所身份卡】，或达到技术≥45直接破解！"); return; }
         G.flags.vault7TerminalDone = true;
         addItem("log_vault7", 1); addItem("chip", 2);
         G.grid[11][13].fog = Math.max(G.grid[11][13].fog, 1);
         unlockAchievement("vault_diver");
+        unlockCodex("entry_vault7");
         SFX.good();
-        addLog("story", "成功导出【7号监管日志】！终端显示南方地铁隧道【月台镇】(13,11)曾截获求救信号。");
+        addLog("story", "成功导出【7号监管日志】！20 次求救信号曾被南方地铁【月台镇 (13,11)】接收却无人应答……");
         closeModal(); renderAll();
+        showChapterBriefing();
       }});
     }
-    openModal("7号避难所 · 主控室", `
+    openModal("7号避难所 · 主控室 // 第四章关键节点", `
+      <div class="npc-speaker">VAULT-07 反应堆泄露区 (14,09)</div>
       <div class="lore-box">
-        盖革计数器发出急促的咔哒声。反应堆泄露的余晖照亮了积满灰尘的终端屏幕与监督员保险箱。
-        ${G.flags.vault7TerminalDone ? "<br><br>终端日志已导出，请前往南方【月台镇】(13,11)追查线索。" : ""}
+        盖革计数器疯狂尖叫。幽绿色的主控终端仍在应急电池下运转，屏幕上不断滚动着两百年前的红色封锁警告；一旁立着严密的监督员保险箱。
+        <div class="story-quote">“……室内剩余人数：196。通道封锁完成。身份验证等待输入……”</div>
+        ${G.flags.vault7TerminalDone ? "<b>监管日志已解密存档，请前往南方地下【月台镇 (13,11)】追查求救信号被忽视的真相。</b>" : "提示：若无身份卡且技术不足45，可在当前区域点击【主动搜寻】击败避难所僵尸获取身份卡。"}
       </div>
     `, btns);
     return;
@@ -3132,8 +3605,10 @@ function openLandmarkEvent(lmId) {
   if (lmId === "station_town") {
     const btns = [];
     if (!G.flags.stationResolved) {
-      btns.push({ label: "调停月台镇危机：提供 10净水 + 8蜥蜴皮 (或 魅力≥8说服)", cls: "primary", onClick: () => {
-        const byCharm = getStat("charm") >= 8;
+      const byCharm = getStat("charm") >= 8;
+      const byMat = getOwnedCount("cleanWater") >= 10 && getOwnedCount("lizardSkin") >= 8;
+      const canResolve = byCharm || byMat;
+      btns.push({ label: `调停月台镇危机并面见灰面具人 ${reqTag(canResolve, `净水${G.bag.cleanWater||0}/10+蜥蜴皮${G.bag.lizardSkin||0}/8 或 魅力${getStat("charm")}/8`)}`, cls: "primary", onClick: () => {
         if (!byCharm && !consumeMaterials({ cleanWater: 10, lizardSkin: 8 })) {
           SFX.warn(); addLog("warn", "需要交付 净水×10 + 蜥蜴皮×8，或拥有魅力≥8直接调停。"); return;
         }
@@ -3142,21 +3617,25 @@ function openLandmarkEvent(lmId) {
         addItem("key_c2", 1); addItem("cap", 120); addItem("laser_2", 1);
         G.grid[2][15].fog = Math.max(G.grid[2][15].fog, 1);
         unlockAchievement("station_hero");
+        unlockCodex("entry_mask");
         SFX.good();
-        addLog("story", "月台镇两派居民达成和解！角落里的灰色面具人走近低语：“有意思，你终于又走到了这一步。”他递给你【C2实验场磁卡】与【激光步枪】，东北坐标(15,02)已标记！");
+        addLog("story", "月台镇危机化解！无脸灰面具人递来【C2实验场磁卡】与【激光步枪】，低语着轮回之谜并标出东北绝密坐标 (15,02)！");
         closeModal(); renderAll();
+        showChapterBriefing();
       }});
     }
-    btns.push({ label: "【镇民收购】用 3份蜥蜴皮 换取 65瓶盖", cls: "", onClick: () => {
+    btns.push({ label: `【1号站收购商】3份蜥蜴皮 换 65瓶盖 ${reqTag((G.bag.lizardSkin||0)>=3, `蜥蜴皮 ${G.bag.lizardSkin||0}/3`)}`, cls: "", onClick: () => {
       if (!removeItem("lizardSkin", 3)) { SFX.warn(); addLog("warn", "需要蜥蜴皮 ×3。"); return; }
       addItem("cap", 65);
       SFX.click();
       addLog("explore", "在月台镇出售蜥蜴皮×3，获得 65 瓶盖。");
       renderAll();
     }});
-    openModal("月台镇 · 地下地铁聚落", `
+    openModal("月台镇 · 地下地铁聚落 // 第五章关键节点", `
+      <div class="npc-speaker">月台镇 1号站 &amp; 阴影中的灰色面具人</div>
       <div class="lore-box">
-        废弃地铁车厢被改造成密闭聚落。1号站与3号站居民因水源和蜥蜴妖袭击剑拔弩张；阴影中站着一名戴无脸灰面具的风衣客，静静注视着你。
+        废弃地铁车厢里灯火昏暗。1 号站头等座居民握着武器封锁了隧道，而 3 号站平民正忍饥挨饿；镇长承认当年确实收到过 7 号避难所的求救信号，但他们自顾不暇。
+        <div class="story-quote">角落里那个戴无脸灰面具的风衣人静静注视着你：“解决眼前的僵局，我就告诉你，为什么你每次都会从那座地洞里醒来。”</div>
       </div>
     `, btns);
     return;
@@ -3164,17 +3643,21 @@ function openLandmarkEvent(lmId) {
 
   if (lmId === "c2_chamber") {
     if (G.flags.c2Won) {
-      openModal("C2实验场 · 火种大厅", `<div class="lore-box">火种核心已经启动，洁净的绿光正沿着旧时代管网向废土蔓延。你改变了这片绝望之地的命运。</div>`);
+      openModal("C2实验场 · 火种大厅", `<div class="npc-speaker">C2 绝密核心区 · 已通关</div><div class="lore-box">最终抉择已完成（结局：<b>${G.ending || "火种重燃"}</b>）。洁净的微风正穿过破碎的穹顶吹向遥远的废土。</div>`);
       return;
     }
-    const hasKey = G.bag.key_c2 > 0;
-    openModal("C2实验场 · 核心闸门", `
+    const hasKey = (G.bag.key_c2 || 0) > 0;
+    openModal("C2实验场 · 核心闸门 // 终章决战", `
+      <div class="npc-speaker">C2 绝密实验场 (15,02) · 终极闸门</div>
       <div class="lore-box">
-        厚重的防爆合金闸门散发着刺眼的辐射警示灯。门后沉睡着战前最后的生态净世装置——【火种核心】，以及守卫它两百年的重型机械核心守护者。
-        ${hasKey ? "<br><br>你握紧了面具人给的【C2实验场磁卡】，磁锁发出绿色通行蜂鸣。" : "<br><br>闸门被高级磁锁封死，需要从月台镇面具人处获得【C2实验场磁卡】。"}
+        十米高的合金防爆门缓缓震颤，终端广播回荡在空旷的穹顶之下：
+        <div class="story-quote">“检测到特权磁卡。警告：核心守护协议激活，任何试图改写【火种核心】的实验体将被当场清除。”</div>
+        ${hasKey
+          ? "你握紧了面具人交付的【C2 实验场磁卡】，磁锁发出绿色通行蜂鸣。建议确认血量、精力、电池/弹药与治疗针充足后迎战！"
+          : "闸门被最高级别磁锁封死。请先完成月台镇主线，从灰色面具人处获得【C2 实验场磁卡】。"}
       </div>
     `, hasKey ? [
-      { label: "刷卡进入核心区，迎战【C2核心守护者】！", cls: "danger", onClick: () => {
+      { label: "刷卡踏入大厅，决战【C2核心守护者】！", cls: "danger", onClick: () => {
         closeModal();
         startCombat("robot_boss", "robot_boss");
         renderAll();
@@ -3190,10 +3673,11 @@ function openLandmarkEvent(lmId) {
       return;
     }
     openModal(tile.landmark.name, `
+      <div class="npc-speaker">废土隐藏发现</div>
       <div class="lore-box">
         ${lmId === "cache_supply"
-          ? "你在一辆倾覆的装甲车残骸中发现了密封完好的战前补给箱！"
-          : "这是几名矿工遗弃的临时营地，帆布下压着采矿工具和一箱物资。"}
+          ? "你在一辆倾覆的装甲车残骸中发现了密封完好的战前军用补给箱，箱盖上印着早已褪色的联邦徽章！"
+          : "这是几名矿工匆忙遗弃的临时营地，帆布下压着采矿工具、矿石和几支尚未燃尽的火把。"}
       </div>
     `, [
       { label: "搜刮全部物资", cls: "primary", onClick: () => {
@@ -3213,16 +3697,31 @@ function openLandmarkEvent(lmId) {
 }
 
 function showVictoryModal() {
-  openModal("★ 火种重燃 // ENDING ACHIEVED ★", `
+  unlockCodex("entry_c2");
+  const statsLine = `通关耗时：第 ${formatClock(G.timeMs).day} 日 | 击杀变异体：${G.flags.kills} | 科技值：${G.tech} | 解锁成就：${G.achievements.length}/${ACHIEVEMENTS.length}`;
+  openModal("★ 终章抉择 // C2 火种大厅 ★", `
+    <div class="npc-speaker">C2 核心控制台 &amp; 灰色面具人的最后讯息</div>
     <div class="lore-box" style="border-color:var(--cyan);color:var(--cyan);">
-      <b>C2核心守护者轰然倒下，火种核心的淡绿色脉冲穿透了废土铅灰色的云层。</b><br><br>
-      终端屏幕上浮现出一行来自面具人的留言：<br>
-      <i>“这一次，你打破了循环。废土很小，但活下去的人，总能种出新的春天。”</i><br><br>
-      通关耗时：第 ${formatClock(G.timeMs).day} 日 | 击杀数：${G.flags.kills} | 科技值：${G.tech} | 成就：${G.achievements.length}/${ACHIEVEMENTS.length}
+      <b>C2 核心守护者轰然倒下，主控台升起了散发幽绿微光的【火种核心】。</b><br><br>
+      终端屏幕闪烁片刻，浮现出灰色面具人的最后一段加密留言：
+      <div class="story-quote">“这一次，你终于活着站在了控制台前。你可以启动火种净化地表辐射，也可以彻底销毁轮回网协议，让人类不再作为实验样本重生。决定权在你手里。”</div>
+      ${statsLine}
     </div>
-    <p style="color:var(--phosphor-mid);">你可以继续留在这片废土自由建设与探索，或开启新一轮废土之旅。</p>
   `, [
-    { label: "继续自由探索废土", cls: "primary", onClick: () => closeModal() }
+    { label: "结局 A：启动【火种核心】净化废土", cls: "primary", onClick: () => {
+      G.ending = "火种重燃 · 废土新生";
+      addLog("story", "★ 你按下了【火种启动】键！翠绿色的净化脉冲冲破铅灰云层，废土终将迎来新的春天。");
+      saveToLocal(true);
+      closeModal();
+      renderAll();
+    }},
+    { label: "结局 B：销毁【轮回协议】打破循环", cls: "amber", onClick: () => {
+      G.ending = "打破轮回 · 自由纪元";
+      addLog("story", "★ 你过载销毁了 C2 轮回主机！地洞不再囚禁任何人的命运，废土的未来真正属于自由的人类。");
+      saveToLocal(true);
+      closeModal();
+      renderAll();
+    }}
   ]);
 }
 
@@ -3323,6 +3822,7 @@ function loadFromLocal() {
     const raw = localStorage.getItem(SAVE_STORAGE_KEY);
     if (!raw) { addLog("warn", "未找到本地存档。"); return false; }
     G = JSON.parse(raw);
+    ensureStateDefaults(G);
     recalcLimits();
     updateFogOfWar();
     SFX.good();
@@ -3371,6 +3871,7 @@ function openSaveManager() {
     try {
       const imported = decodeSave(document.getElementById("smImportBox").value);
       G = imported;
+      ensureStateDefaults(G);
       saveToLocal(true);
       recalcLimits();
       updateFogOfWar();
@@ -3493,6 +3994,8 @@ function renderVitals() {
 
 function renderMap() {
   const mapEl = document.getElementById("gridMap");
+  const dir = getActiveDirective();
+  const beacon = dir.target;
   let exploredCount = 0;
   let html = `<div class="axis-label"></div>`;
   for (let x = 0; x < MAP_W; x++) html += `<div class="axis-label">${pad2(x)}</div>`;
@@ -3505,10 +4008,12 @@ function renderMap() {
       const isPlayer = x === G.x && y === G.y;
       const isAdj = Math.abs(x - G.x) + Math.abs(y - G.y) === 1;
       const isCaravan = G.caravan.active && G.caravan.x === x && G.caravan.y === y;
+      const isBeacon = beacon && beacon.x === x && beacon.y === y;
       const b = BIOMES[tile.biome];
 
       let cls = `map-cell fog-${tile.fog} b-${tile.biome}`;
       if (isPlayer) cls += " is-player";
+      if (isBeacon && !isPlayer) cls += " quest-beacon";
       if (tile.fog === 0 && isAdj) cls += " adjacent-move";
       if (tile.landmark && tile.fog > 0) cls += " landmark";
 
@@ -3519,9 +4024,12 @@ function renderMap() {
       } else if (tile.fog > 0) {
         glyph = isCaravan ? "T" : b.glyph;
         if (isCaravan) dot = `<span class="cell-dot caravan">$</span>`;
+        else if (isBeacon) dot = `<span class="cell-dot quest">◎</span>`;
         else if (tile.landmark && tile.biome !== "home" && !tile.landmark.done) dot = `<span class="cell-dot quest">★</span>`;
         else if (b.rad >= 3) dot = `<span class="cell-dot rad">☢</span>`;
         else if (b.danger >= 4) dot = `<span class="cell-dot danger">!</span>`;
+      } else if (isBeacon) {
+        glyph = "◎";
       }
       html += `<div class="${cls}" data-x="${x}" data-y="${y}" role="gridcell">${glyph}${dot}</div>`;
     }
@@ -3546,8 +4054,11 @@ function renderMap() {
 function updateTelemetry(x, y) {
   const t = G.grid[y][x];
   const el = document.getElementById("tileTelemetry");
+  const dir = getActiveDirective();
+  const isBeacon = dir.target && dir.target.x === x && dir.target.y === y;
   if (t.fog === 0) {
-    el.innerHTML = `<span>坐标 (${pad2(x)},${pad2(y)})</span><span class="dim">| 战争迷雾 [未知区域] — 点击邻近格探索</span>`;
+    const beaconTxt = isBeacon ? ` | <span style="color:var(--cyan);">◎ 主线信标【${dir.target.label}】</span>` : "";
+    el.innerHTML = `<span>坐标 (${pad2(x)},${pad2(y)})</span><span class="dim">| 战争迷雾 [未知区域] — 点击邻近格探索</span>${beaconTxt}`;
     return;
   }
   const b = BIOMES[t.biome];
@@ -3836,9 +4347,11 @@ function renderAreaDeck(body) {
     document.getElementById("actUnlockWB").onclick = () => {
       if (!G.bag.crowbar) { SFX.warn(); addLog("warn", "需要携带【撬棍】才能撬开这扇铁门！先去[3]制作与庇护所里手工打造撬棍吧。"); return; }
       G.facilities.workbench = 1;
+      unlockCodex("entry_workbench");
       SFX.good();
-      addLog("story", "咔嚓！你用撬棍撬开了铁门，发现了【工作台】、一台坏掉的【旧电脑】和一座熄灭的【熔炉】！");
+      addLog("story", "咔嚓！你用撬棍撬开了铁门，发现了【工作台】、一台坏掉的【旧电脑】、一座熄灭的【熔炉】，以及前主人留在抽屉里的泛黄便签！");
       renderAll();
+      showChapterBriefing();
     };
   }
   if (document.getElementById("actFixPC")) {
@@ -4036,27 +4549,55 @@ function renderCraftDeck(body) {
 }
 
 function renderQuestDeck(body) {
+  ensureStateDefaults(G);
+  const dir = getActiveDirective();
   const steps = [
-    { done: G.facilities.workbench > 0, title: "1. 开启地洞工作台", hint: "在庇护所收集材料，手工打造【撬棍】撬开锁住的铁门。" },
-    { done: G.flags.caveShadowDone,     title: "2. 探索西北山洞阴影 (06,04)", hint: "携带【火把】或拥有【感知≥6】，调查山洞深处的遗体与巨蛇。" },
-    { done: G.flags.ruinsFarmerDone,    title: "3. 搜寻东方废墟小镇 (11,05)", hint: "在旧木屋群找到【土里的书】与农夫日记，大幅提升技术并解锁种植。" },
-    { done: G.flags.villageHelped,      title: "4. 援助南方幸存者村庄 (09,09)", hint: "清剿西北强盗营地(03,03)或交付物资，从老人处获得【防辐射服】与7号避难所坐标。" },
-    { done: G.flags.vault7TerminalDone, title: "5. 探秘7号避难所 (14,09)", hint: "穿戴防辐射服进入强辐射避难所，击杀僵尸获取身份卡并读取监管终端。" },
-    { done: G.flags.stationResolved,    title: "6. 调停月台镇危机 (13,11)", hint: "追寻求救信号进入地下月台镇，化解冲突并从神秘面具人处获得【C2实验场磁卡】。" },
-    { done: G.flags.c2Won,              title: "7. 攻克C2实验场 (15,02)", hint: "整备最高级装甲与能量/高斯武器，刷卡决战核心守护者，重燃废土火种！" }
+    { done: G.facilities.workbench > 0, title: "序章 · 开启地洞工作台", hint: "收集金属×4与石块×2，手工打造【撬棍】撬开庇护所内室铁门。", coord: [HOME_X, HOME_Y] },
+    { done: G.flags.caveShadowDone,     title: "第一章 · 探索西北山洞阴影 (06,04)", hint: "携带【火把】或拥有【感知≥6】，调查山洞深处的遗体与皮革残图。", coord: [6, 4] },
+    { done: G.flags.ruinsFarmerDone,    title: "第二章 · 搜寻东方废墟小镇 (11,05)", hint: "在旧木屋群找到【土里的书】与农夫日记，提升技术并解锁种植。", coord: [11, 5] },
+    { done: G.flags.villageHelped,      title: "第三章 · 援助南方幸存者村庄 (09,09)", hint: "清剿/说服西北强盗头子(03,03)或交付15肉干，换取【防辐射服】与7号避难所坐标。", coord: [9, 9] },
+    { done: G.flags.vault7TerminalDone, title: "第四章 · 探秘7号避难所 (14,09)", hint: "穿戴防辐射服深入强辐射避难所，获取身份卡（或技术≥45）读取监管日志。", coord: [14, 9] },
+    { done: G.flags.stationResolved,    title: "第五章 · 调停月台镇危机 (13,11)", hint: "追寻求救信号抵达地下月台镇，化解站台对立并从灰面具人处获得【C2实验场磁卡】。", coord: [13, 11] },
+    { done: G.flags.c2Won,              title: "终章 · 攻克C2实验场 (15,02)", hint: "整备顶级装甲与激光/高斯武器，刷卡决战核心守护者，抉择废土终局！", coord: [15, 2] }
   ];
 
-  let html = `<div class="section-title">主线生存档案 (${steps.filter(s=>s.done).length}/${steps.length})</div>`;
-  steps.forEach(s => {
-    html += `<div class="recipe-row" style="${s.done ? "border-color:var(--cyan);opacity:0.75;" : ""}">
+  let html = `<div class="action-card highlight" style="margin-bottom:8px;">
+    <div class="action-card-title">
+      <span>📡 当前主线：${dir.ch}</span>
+      <span style="color:var(--cyan);">${steps.filter(s=>s.done).length}/${steps.length} 章完成</span>
+    </div>
+    <div class="action-card-desc" style="color:var(--phosphor-bright);">${dir.short}</div>
+    <div class="action-card-foot">
+      <button class="tbtn sm cyan" id="qdTrack">地图定位信标</button>
+      <button class="tbtn sm primary" id="qdBrief">展开本章剧情简报</button>
+    </div>
+  </div>`;
+
+  html += `<div class="section-title">主线剧情章节 (${steps.filter(s=>s.done).length}/${steps.length})</div>`;
+  const activeIdx = steps.findIndex(s => !s.done);
+  steps.forEach((s, idx) => {
+    const isCur = idx === activeIdx;
+    html += `<div class="recipe-row" style="${s.done ? "border-color:var(--cyan);opacity:0.72;" : (isCur ? "border-color:var(--amber);background:rgba(255,185,56,0.06);" : "")}">
       <div class="recipe-info">
-        <div class="recipe-title">${s.done ? "☑ " : "☐ "}${s.title}</div>
+        <div class="recipe-title">${s.done ? "☑ " : (isCur ? "▶ " : "☐ ")}${s.title}${isCur ? " <span style='color:var(--amber);font-size:11px;'>[进行中]</span>" : ""}</div>
         <div class="recipe-desc">${s.hint}</div>
       </div>
+      ${isCur ? `<button class="tbtn sm cyan" data-ping="${s.coord[0]},${s.coord[1]}">标记信标</button>` : ""}
     </div>`;
   });
 
-  html += `<div class="section-title">已解锁成就 (${G.achievements.length}/${ACHIEVEMENTS.length})</div><div class="action-grid">`;
+  // Story Codex Archives
+  html += `<div class="section-title">终端解密档案库 (${G.codex.length}/${Object.keys(CODEX_DB).length})</div>`;
+  G.codex.slice().reverse().forEach(cid => {
+    const c = CODEX_DB[cid];
+    if (!c) return;
+    html += `<div class="codex-card">
+      <div class="codex-card-head"><span>${c.title}</span><span style="font-size:10.5px;color:var(--phosphor-mid);">${c.speaker}</span></div>
+      <div class="codex-card-body">${c.text}</div>
+    </div>`;
+  });
+
+  html += `<div class="section-title">废土成就 (${G.achievements.length}/${ACHIEVEMENTS.length})</div><div class="action-grid">`;
   ACHIEVEMENTS.forEach(a => {
     const ok = G.achievements.includes(a.id);
     html += `<div class="action-card" style="opacity:${ok?1:0.45};${ok?"border-color:var(--amber);":""}">
@@ -4066,6 +4607,12 @@ function renderQuestDeck(body) {
   });
   html += `</div>`;
   body.innerHTML = html;
+
+  if (document.getElementById("qdTrack")) document.getElementById("qdTrack").onclick = trackActiveDirective;
+  if (document.getElementById("qdBrief")) document.getElementById("qdBrief").onclick = showChapterBriefing;
+  body.querySelectorAll("[data-ping]").forEach(btn => {
+    btn.onclick = () => trackActiveDirective();
+  });
 }
 
 function renderLog() {
@@ -4086,6 +4633,7 @@ function renderAll() {
   if (!G) return;
   renderHeader();
   renderVitals();
+  renderStoryBanner();
   renderMap();
   renderDeck();
   renderLog();
@@ -4223,11 +4771,12 @@ function showBootModal() {
       updateFogOfWar();
       refreshCaravanStock();
       addLog("sys", "ROBCO 生存终端自检完成。欢迎来到 TinyWaste 2241。");
-      addLog("story", "你在隐蔽的地洞中醒来，随身带着少量木材、金属和水。先在【制作与庇护所】打造一把撬棍，或点击地图邻近网格揭开战争迷雾！");
+      addLog("story", "【序章 · 地洞苏醒】你在隐蔽的地洞中醒来，内室铁门后传来电流声。先走出地洞收集 2 块石块，手工打造【撬棍】撬开铁门！");
       saveToLocal(true);
       modal.classList.add("hidden");
       SFX.good();
       renderAll();
+      showChapterBriefing();
     };
   };
   renderBoot();
@@ -4236,15 +4785,16 @@ function showBootModal() {
 function showHelpModal() {
   openModal("终端操作指南 // MANUAL", `
     <div class="lore-box" style="font-size:12px;">
-      <b>1. 战争迷雾网格地图：</b><br>
+      <b>1. 战争迷雾网格地图与主线信标：</b><br>
       • 黑色斜纹格 <code>░</code> 为未探索迷雾，点击与你相邻的格子或按 <code>W/A/S/D</code> / 方向键即可迈步探索。<br>
-      • 点击已探索的远方格子可自动寻路前往（遇敌或低精力会自动停止）。<br>
+      • 青色脉冲标记 <code>◎</code> 为当前主线目标信标；随时点击顶部剧情条的【定位】或【剧情简报】获取方向与下一步提示。<br>
       • 按 <code>空格</code> 或点击【雷达扫描】可短暂脉冲扩大视野并锁定附近地标坐标。<br><br>
       <b>2. 距离战术战斗：</b><br>
       • 战斗拥有真实距离（米）与武器射程！远程弓枪可在中远距离风筝敌人，近战武器需【前进】贴身。<br>
       • 快捷键：<code>A</code>进攻 · <code>W</code>前进 · <code>S</code>后退 · <code>D</code>防御 · <code>Q</code>武器技能 · <code>F</code>逃跑。<br><br>
-      <b>3. 庇护所发展路线：</b><br>
-      • 收集石块和金属 → 手工打造【撬棍】→ 撬开地洞铁门解锁工作台 → 造炊具/水壶/床铺/长明灯 → 探索山洞(06,04)、废墟(11,05)、村庄(09,09) → 深入7号避难所(14,09)、月台镇(13,11)与C2实验场(15,02)！<br><br>
+      <b>3. 剧情推进与档案库：</b><br>
+      • 序章撬开工作台 → 山洞阴影(06,04) → 废墟小镇(11,05) → 幸存者村庄(09,09)与强盗据点(03,03) → 7号避难所(14,09) → 月台镇(13,11) → C2实验场(15,02)双结局。<br>
+      • 解锁的剧情书信与加密日志都会永久保存在 <b>[4] 任务与线索 → 终端解密档案库</b> 中。<br><br>
       <b>4. 离线无后台存档：</b><br>
       • 每次返回庇护所自动保存至浏览器本地；按 <code>F6</code> 随时快存，也可导出 Base64 存档码备份。
     </div>
@@ -4260,6 +4810,8 @@ function bindEvents() {
   document.getElementById("btnSaveMgr").onclick = openSaveManager;
   document.getElementById("btnHelp").onclick = showHelpModal;
   document.getElementById("btnAchievements").onclick = () => { activeDeckTab = "quest"; renderDeck(); };
+  document.getElementById("btnTrackStory").onclick = trackActiveDirective;
+  document.getElementById("btnStoryBrief").onclick = showChapterBriefing;
 
   document.getElementById("btnSound").onclick = function () {
     SFX.enabled = !SFX.enabled;
