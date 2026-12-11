@@ -1,65 +1,4359 @@
-<html oncontextmenu="javascript:event.preventDefault();">
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
-    <meta name="viewport" content="width=device-width,height=device-height;initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no,minimal-ui">
-    <meta http-equiv="Cache-Control" content="max-age:259200">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="format-detection" content="telephone=no">
-    <!-- uc强制竖屏 <meta name="screen-orientation" content="portrait"> -->
-    <!--UC强制全屏--> <meta name="full-screen" content="yes"> 
-    <!-- QQ强制竖屏 <meta name="x5-orientation" content="portrait"> -->
-    <!-- QQ强制全屏--> <meta name="x5-fullscreen" content="true"> 
-    <title>TinyWaste beta v0.23</title>
-    <link rel="shortcut icon" type="image/x-icon" href="favicon.ico" >
-<meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<script type="text/javascript" src="http://apps.bdimg.com/libs/jquery/2.1.4/jquery.min.js"></script>
-<script type="text/javascript" src="./bootstrap/js/jquery.cookie.js"></script>
-<script type="text/javascript" src="./bootstrap/js/jquery.md5.js"></script>
-<script type="text/javascript" src="http://apps.bdimg.com/libs/bootstrap/3.3.4/js/bootstrap.min.js"></script>
-<script type="text/javascript" src="./bootstrap/js/fastclick.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TINYWASTE // 废土生存终端 OS v2.4</title>
+<meta name="description" content="无需后台单文件可运行的复古绿屏终端废土生存游戏，包含战争迷雾网格地图、策略距离战斗、庇护所建设、剧情探索与实时事件日志。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23050d08'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2333ff66' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2333ff66'/%3E%3Cpath d='M32 14 L25 26 L39 26 Z M16 41 L28 36 L22 48 Z M48 41 L36 36 L42 48 Z' fill='%2333ff66'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg-void: #030805;
+  --bg-screen: #06110a;
+  --bg-panel: #09180f;
+  --bg-panel-2: #0c2014;
+  --bg-hover: #12311d;
+  --bg-active: #184227;
+  --phosphor: #3dff78;
+  --phosphor-bright: #9bffb8;
+  --phosphor-mid: #28b956;
+  --phosphor-dim: #176932;
+  --phosphor-faint: rgba(61, 255, 120, 0.12);
+  --border: rgba(61, 255, 120, 0.28);
+  --border-strong: rgba(61, 255, 120, 0.62);
+  --amber: #ffb938;
+  --amber-dim: rgba(255, 185, 56, 0.16);
+  --danger: #ff4d4d;
+  --danger-dim: rgba(255, 77, 77, 0.16);
+  --cyan: #58f5cb;
+  --cyan-dim: rgba(88, 245, 203, 0.14);
+  --glow-sm: 0 0 6px rgba(61, 255, 120, 0.35);
+  --glow-md: 0 0 12px rgba(61, 255, 120, 0.45);
+  --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Mono", "SFMono-Regular", "Sarasa Mono SC", "Noto Sans Mono CJK SC", "PingFang SC", "Microsoft YaHei", Consolas, monospace;
+}
 
-<link rel="stylesheet" href="http://apps.bdimg.com/libs/bootstrap/3.3.4/css/bootstrap.min.css">
-<link rel="stylesheet" href="./data/main.css">
-<link rel="stylesheet" href="./data/pocket.css">
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-void);
+  color: var(--phosphor);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom CRT Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #040c07; }
+::-webkit-scrollbar-thumb { background: var(--phosphor-dim); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--phosphor-mid); }
+
+/* CRT Overlay Effects */
+body.crt-on::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.22) 3px,
+    rgba(0, 0, 0, 0.22) 4px
+  );
+  pointer-events: none;
+  z-index: 9998;
+}
+body.crt-on::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.58) 100%);
+  pointer-events: none;
+  z-index: 9999;
+}
+body.low-san #app {
+  animation: sanGlitch 4s infinite;
+}
+@keyframes sanGlitch {
+  0%, 93%, 100% { filter: none; transform: none; }
+  94% { filter: hue-rotate(35deg) contrast(1.15); transform: translateX(1px); }
+  96% { filter: hue-rotate(-25deg); transform: translateX(-1px); }
+}
+
+/* Terminal Shell Layout */
+#app {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(28, 120, 56, 0.14), transparent 58%),
+    var(--bg-screen);
+  padding: 6px;
+  gap: 6px;
+}
+
+/* Header Bar */
+.term-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 0 18px rgba(61, 255, 120, 0.04);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--phosphor-bright);
+  text-shadow: var(--glow-sm);
+}
+.brand-badge {
+  font-size: 11px;
+  padding: 1px 6px;
+  border: 1px solid var(--border-strong);
+  color: var(--cyan);
+  background: var(--cyan-dim);
+}
+.clock-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.clock-readout {
+  color: var(--phosphor-bright);
+  font-weight: 600;
+  text-shadow: var(--glow-sm);
+}
+.weather-tag {
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  font-size: 11px;
+}
+.weather-tag.warn {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: var(--amber-dim);
+  animation: pulseBorder 1.5s infinite;
+}
+.weather-tag.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-dim);
+  animation: pulseBorder 1s infinite;
+}
+@keyframes pulseBorder {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+/* Terminal Buttons */
+.tbtn {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--phosphor);
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border);
+  padding: 4px 9px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.tbtn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+  color: var(--phosphor-bright);
+  box-shadow: var(--glow-sm);
+}
+.tbtn:active:not(:disabled) {
+  background: var(--bg-active);
+  transform: translateY(1px);
+}
+.tbtn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+.tbtn.sm { padding: 2px 7px; font-size: 11px; }
+.tbtn.primary {
+  border-color: var(--phosphor);
+  background: rgba(61, 255, 120, 0.14);
+  color: var(--phosphor-bright);
+  font-weight: 600;
+}
+.tbtn.amber {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: var(--amber-dim);
+}
+.tbtn.amber:hover:not(:disabled) {
+  background: rgba(255, 185, 56, 0.28);
+  box-shadow: 0 0 8px rgba(255, 185, 56, 0.35);
+}
+.tbtn.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-dim);
+}
+.tbtn.danger:hover:not(:disabled) {
+  background: rgba(255, 77, 77, 0.28);
+  box-shadow: 0 0 8px rgba(255, 77, 77, 0.35);
+}
+.tbtn.cyan {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: var(--cyan-dim);
+}
+.tbtn.active {
+  background: var(--phosphor);
+  color: #031006;
+  border-color: var(--phosphor-bright);
+  font-weight: 700;
+  text-shadow: none;
+}
+
+/* Main 3-Column Grid */
+.term-main {
+  display: grid;
+  grid-template-columns: 262px minmax(460px, 1fr) 320px;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  background: rgba(61, 255, 120, 0.06);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: var(--phosphor-bright);
+  flex-shrink: 0;
+}
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 10px;
+  min-height: 0;
+}
+
+/* Left Rail: Vitals & Character */
+.left-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+.vital-row {
+  margin-bottom: 7px;
+}
+.vital-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  margin-bottom: 2px;
+}
+.vital-name { color: var(--phosphor-mid); }
+.vital-val { font-weight: 700; color: var(--phosphor-bright); }
+.vital-row.warn .vital-val { color: var(--amber); }
+.vital-row.danger .vital-val { color: var(--danger); animation: pulseBorder 0.9s infinite; }
+.vital-bar {
+  height: 10px;
+  background: #040d07;
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.vital-bar-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    to right,
+    var(--phosphor) 0px,
+    var(--phosphor) 7px,
+    #06140b 7px,
+    #06140b 9px
+  );
+  transition: width 0.25s ease;
+  box-shadow: var(--glow-sm);
+}
+.vital-row.warn .vital-bar-fill {
+  background: repeating-linear-gradient(
+    to right,
+    var(--amber) 0px,
+    var(--amber) 7px,
+    #1c1404 7px,
+    #1c1404 9px
+  );
+  box-shadow: 0 0 6px rgba(255, 185, 56, 0.45);
+}
+.vital-row.danger .vital-bar-fill {
+  background: repeating-linear-gradient(
+    to right,
+    var(--danger) 0px,
+    var(--danger) 7px,
+    #1f0505 7px,
+    #1f0505 9px
+  );
+  box-shadow: 0 0 6px rgba(255, 77, 77, 0.5);
+}
+.vital-row.rad .vital-bar-fill {
+  background: repeating-linear-gradient(
+    to right,
+    var(--amber) 0px,
+    var(--amber) 7px,
+    #1f1203 7px,
+    #1f1203 9px
+  );
+}
+
+.buff-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.buff-pill {
+  font-size: 11px;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel-2);
+  cursor: help;
+}
+.buff-pill.good { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-dim); }
+.buff-pill.bad { border-color: var(--danger); color: var(--danger); background: var(--danger-dim); }
+.buff-pill.none { border-color: var(--amber); color: var(--amber); background: var(--amber-dim); }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+}
+.stat-cell {
+  background: var(--bg-panel-2);
+  border: 1px solid rgba(61, 255, 120, 0.18);
+  padding: 4px 5px;
+  text-align: center;
+}
+.stat-cell .k { font-size: 10px; color: var(--phosphor-mid); display: block; }
+.stat-cell .v { font-size: 12.5px; font-weight: 700; color: var(--phosphor-bright); }
+
+.equip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+}
+.equip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 6px;
+  background: var(--bg-panel-2);
+  border: 1px solid rgba(61, 255, 120, 0.16);
+  font-size: 11.5px;
+}
+.equip-slot { color: var(--phosphor-mid); }
+.equip-name { color: var(--phosphor-bright); font-weight: 600; }
+.equip-empty { color: var(--phosphor-dim); }
+
+/* Center Stage: Grid Map + Command Deck */
+.center-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+/* Interactive Fog-of-War Grid Map */
+.map-panel {
+  flex: 0 0 auto;
+}
+.map-container {
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+.map-viewport {
+  width: 100%;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  background: #030905;
+  border: 1px solid var(--border);
+  padding: 6px;
+  position: relative;
+}
+.grid-map {
+  display: grid;
+  grid-template-columns: 20px repeat(17, 25px);
+  grid-template-rows: 15px repeat(13, 21px);
+  gap: 1px;
+  position: relative;
+}
+.axis-label {
+  font-size: 9.5px;
+  color: var(--phosphor-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.map-cell {
+  width: 25px;
+  height: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  position: relative;
+  cursor: pointer;
+  border: 1px solid rgba(61, 255, 120, 0.08);
+  transition: background 0.12s, border-color 0.12s, transform 0.08s;
+}
+/* Fog State 0: Unexplored */
+.map-cell.fog-0 {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      #040b06 0px,
+      #040b06 3px,
+      #07140b 3px,
+      #07140b 6px
+    );
+  color: rgba(61, 255, 120, 0.16);
+  border-color: rgba(61, 255, 120, 0.04);
+}
+.map-cell.fog-0.adjacent-move {
+  border-color: rgba(61, 255, 120, 0.32);
+  color: rgba(61, 255, 120, 0.35);
+}
+.map-cell.fog-0.adjacent-move:hover {
+  background: rgba(61, 255, 120, 0.14);
+  border-color: var(--phosphor);
+  color: var(--phosphor-bright);
+}
+/* Fog State 1: Explored Memory */
+.map-cell.fog-1 {
+  background: #07140c;
+  color: #1f7f3e;
+  border-color: rgba(61, 255, 120, 0.14);
+}
+.map-cell.fog-1.landmark {
+  color: #2aa858;
+  background: #0a1d11;
+}
+.map-cell.fog-1:hover {
+  border-color: var(--phosphor-mid);
+  background: #0e2717;
+}
+/* Fog State 2: Active Vision */
+.map-cell.fog-2 {
+  background: #0b2113;
+  color: var(--phosphor);
+  border-color: rgba(61, 255, 120, 0.28);
+}
+.map-cell.fog-2:hover {
+  background: #143821;
+  border-color: var(--phosphor-bright);
+  z-index: 2;
+}
+/* Biome nuances in visible/explored */
+.map-cell.fog-2.b-home { background: #10321c; color: var(--cyan); border-color: rgba(88, 245, 203, 0.55); }
+.map-cell.fog-1.b-home { color: #369e85; }
+.map-cell.fog-2.b-cave { background: #0c1711; color: #7cdba0; }
+.map-cell.fog-2.b-ruins { background: #111c12; color: #a7f584; }
+.map-cell.fog-2.b-forest { background: #092412; color: #3dff78; }
+.map-cell.fog-2.b-village { background: #0d2b1c; color: var(--cyan); }
+.map-cell.fog-2.b-desert { background: #1c1a0a; color: #e2c766; }
+.map-cell.fog-1.b-desert { background: #111007; color: #756834; }
+.map-cell.fog-2.b-vault7,
+.map-cell.fog-2.b-lab_c2 { background: #1e1308; color: var(--amber); border-color: rgba(255, 185, 56, 0.48); }
+.map-cell.fog-1.b-vault7,
+.map-cell.fog-1.b-lab_c2 { color: #9c7224; }
+.map-cell.fog-2.b-robber { background: #1f0c0c; color: var(--danger); border-color: rgba(255, 77, 77, 0.48); }
+.map-cell.fog-2.b-station { background: #0b2220; color: var(--cyan); border-color: rgba(88, 245, 203, 0.45); }
+
+/* Player Cell */
+.map-cell.is-player {
+  background: var(--phosphor) !important;
+  color: #031006 !important;
+  border-color: var(--phosphor-bright) !important;
+  box-shadow: 0 0 12px rgba(61, 255, 120, 0.85);
+  z-index: 4;
+  animation: playerPulse 1.6s infinite;
+}
+@keyframes playerPulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(61, 255, 120, 0.75); }
+  50% { box-shadow: 0 0 16px rgba(155, 255, 184, 0.95); }
+}
+
+/* Cell Badges */
+.cell-dot {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  font-size: 7px;
+  line-height: 1;
+}
+.cell-dot.rad { color: var(--amber); }
+.cell-dot.quest { color: var(--cyan); }
+.cell-dot.caravan { color: var(--amber); font-weight: 900; }
+.cell-dot.danger { color: var(--danger); }
+
+.map-cell.scan-ping {
+  animation: radarPing 0.7s ease-out;
+}
+@keyframes radarPing {
+  0% { box-shadow: inset 0 0 14px var(--cyan); border-color: var(--cyan); }
+  100% { box-shadow: none; }
+}
+
+/* Tile Telemetry & Map Controls */
+.map-footer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  padding: 4px 6px;
+  background: var(--bg-panel-2);
+  border: 1px solid rgba(61, 255, 120, 0.2);
+}
+.tile-telemetry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: var(--phosphor-bright);
+}
+.tile-telemetry .dim { color: var(--phosphor-mid); }
+.tile-telemetry .rad-warn { color: var(--amber); }
+.map-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.dpad-inline {
+  display: inline-flex;
+  gap: 2px;
+}
+
+/* Command Deck (Bottom Center) */
+.deck-panel {
+  flex: 1;
+  min-height: 220px;
+}
+.deck-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: rgba(61, 255, 120, 0.05);
+  border-bottom: 1px solid var(--border);
+  padding: 4px 8px 0 8px;
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+.deck-tab {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 5px 11px;
+  background: transparent;
+  color: var(--phosphor-mid);
+  border: 1px solid transparent;
+  border-bottom: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.deck-tab:hover { color: var(--phosphor-bright); }
+.deck-tab.active {
+  background: var(--bg-panel);
+  color: var(--phosphor-bright);
+  border-color: var(--border);
+  font-weight: 700;
+  margin-bottom: -1px;
+  padding-bottom: 6px;
+  text-shadow: var(--glow-sm);
+}
+
+/* Cards & Grids inside Command Deck */
+.section-title {
+  font-size: 11.5px;
+  color: var(--phosphor-mid);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin: 8px 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px dashed rgba(61, 255, 120, 0.2);
+  padding-bottom: 2px;
+}
+.section-title:first-child { margin-top: 0; }
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 6px;
+}
+.action-card {
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border);
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+}
+.action-card.highlight {
+  border-color: var(--cyan);
+  background: rgba(88, 245, 203, 0.06);
+}
+.action-card.danger-card {
+  border-color: rgba(255, 77, 77, 0.5);
+  background: rgba(255, 77, 77, 0.06);
+}
+.action-card-title {
+  font-weight: 700;
+  color: var(--phosphor-bright);
+  font-size: 12.5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.action-card-desc {
+  font-size: 11px;
+  color: var(--phosphor-mid);
+  line-height: 1.38;
+}
+.action-card-meta {
+  font-size: 10.5px;
+  color: var(--amber);
+}
+.action-card-foot {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+/* Inventory Table / Cards */
+.inv-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 6px;
+}
+.item-card {
+  background: var(--bg-panel-2);
+  border: 1px solid rgba(61, 255, 120, 0.24);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.item-card.equipped {
+  border-color: var(--cyan);
+  box-shadow: inset 0 0 10px rgba(88, 245, 203, 0.1);
+}
+.item-card.rare {
+  border-color: var(--amber);
+}
+.item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+}
+.item-name { font-weight: 700; color: var(--phosphor-bright); font-size: 12.5px; }
+.item-card.rare .item-name { color: var(--amber); }
+.item-qty { font-size: 11px; color: var(--cyan); font-weight: 700; }
+.item-desc { font-size: 11px; color: var(--phosphor-mid); }
+.item-tags { font-size: 10.5px; color: #7be89e; }
+.item-actions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+
+/* Crafting List */
+.craft-subtabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.recipe-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--bg-panel-2);
+  border: 1px solid rgba(61, 255, 120, 0.2);
+  margin-bottom: 5px;
+  flex-wrap: wrap;
+}
+.recipe-row.locked { opacity: 0.55; }
+.recipe-info { flex: 1; min-width: 190px; }
+.recipe-title { font-weight: 700; color: var(--phosphor-bright); font-size: 12.5px; }
+.recipe-desc { font-size: 11px; color: var(--phosphor-mid); margin: 2px 0; }
+.recipe-reqs { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; }
+.req-ok { color: var(--phosphor); }
+.req-miss { color: var(--danger); }
+
+/* Tactical Combat Panel */
+.combat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.combat-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+  background: #08120c;
+  border: 1px solid var(--danger);
+  padding: 8px 10px;
+}
+.combatant-name { font-weight: 700; font-size: 13px; margin-bottom: 3px; }
+.combatant-name.enemy { color: var(--danger); text-align: right; }
+.combat-vs {
+  font-size: 12px;
+  color: var(--amber);
+  font-weight: 700;
+  text-align: center;
+  padding: 0 6px;
+}
+.distance-track {
+  background: #040b06;
+  border: 1px solid var(--border);
+  padding: 7px 10px;
+  text-align: center;
+  font-size: 12.5px;
+  letter-spacing: 1px;
+}
+.dist-cells {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin: 5px 0 3px;
+  flex-wrap: wrap;
+}
+.dist-cell {
+  width: 22px;
+  height: 20px;
+  border: 1px solid rgba(61, 255, 120, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--phosphor-dim);
+}
+.dist-cell.in-range { border-color: rgba(61, 255, 120, 0.5); background: rgba(61, 255, 120, 0.08); }
+.dist-cell.p-pos { background: var(--phosphor); color: #031006; font-weight: 700; }
+.dist-cell.e-pos { background: var(--danger); color: #fff; font-weight: 700; }
+.combat-controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.combat-mini-log {
+  background: #040b06;
+  border: 1px solid rgba(61, 255, 120, 0.2);
+  padding: 6px 8px;
+  max-height: 92px;
+  overflow-y: auto;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+/* Right Rail: Event Log */
+.log-filters {
+  display: flex;
+  gap: 3px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(61, 255, 120, 0.03);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.log-stream {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  user-select: text;
+}
+.log-entry {
+  padding: 4px 6px;
+  border-left: 2px solid var(--phosphor-dim);
+  background: rgba(61, 255, 120, 0.03);
+  word-break: break-word;
+  animation: logFade 0.25s ease-out;
+}
+@keyframes logFade {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.log-entry .ts {
+  color: var(--phosphor-dim);
+  font-size: 10.5px;
+  margin-right: 4px;
+}
+.log-entry .tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  margin-right: 4px;
+}
+.log-entry.cat-sys { border-left-color: var(--phosphor-mid); }
+.log-entry.cat-sys .tag { color: var(--phosphor-mid); }
+.log-entry.cat-explore { border-left-color: var(--phosphor); }
+.log-entry.cat-explore .tag { color: var(--phosphor-bright); }
+.log-entry.cat-combat { border-left-color: var(--danger); background: rgba(255, 77, 77, 0.06); }
+.log-entry.cat-combat .tag { color: var(--danger); }
+.log-entry.cat-story { border-left-color: var(--cyan); background: rgba(88, 245, 203, 0.06); }
+.log-entry.cat-story .tag { color: var(--cyan); }
+.log-entry.cat-warn { border-left-color: var(--amber); background: rgba(255, 185, 56, 0.07); }
+.log-entry.cat-warn .tag { color: var(--amber); }
+.log-entry.cat-craft { border-left-color: #7eff9e; }
+.log-entry.cat-craft .tag { color: #7eff9e; }
+
+.log-footer {
+  padding: 5px 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--phosphor-mid);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Modal / Boot Overlays */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 7, 4, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5000;
+  padding: 14px;
+}
+.modal-backdrop.hidden { display: none; }
+.modal-box {
+  width: 100%;
+  max-width: 620px;
+  max-height: 90vh;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 0 36px rgba(61, 255, 120, 0.18), inset 0 0 24px rgba(61, 255, 120, 0.05);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-head {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(61, 255, 120, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--phosphor-bright);
+  text-shadow: var(--glow-sm);
+}
+.modal-body {
+  padding: 14px;
+  overflow-y: auto;
+  flex: 1;
+}
+.modal-foot {
+  padding: 9px 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ascii-logo {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--phosphor-bright);
+  text-shadow: var(--glow-md);
+  white-space: pre;
+  overflow-x: auto;
+  margin-bottom: 10px;
+  text-align: center;
+}
+.special-alloc {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 10px 0;
+}
+.special-card {
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border);
+  padding: 7px 5px;
+  text-align: center;
+}
+.special-card .sname { font-size: 12px; color: var(--phosphor-mid); }
+.special-card .sval { font-size: 18px; font-weight: 700; color: var(--phosphor-bright); margin: 4px 0; }
+.special-card .sbtns { display: flex; justify-content: center; gap: 4px; }
+
+.tinput, .ttextarea {
+  width: 100%;
+  background: #040b06;
+  border: 1px solid var(--border);
+  color: var(--phosphor-bright);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 6px 8px;
+  outline: none;
+}
+.tinput:focus, .ttextarea:focus {
+  border-color: var(--phosphor);
+  box-shadow: var(--glow-sm);
+}
+
+.quest-choice {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-top: 6px;
+  padding: 8px 10px;
+}
+.lore-box {
+  background: #040c07;
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  line-height: 1.65;
+  color: var(--phosphor-bright);
+}
+
+/* Legend Strip */
+.legend-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 10.5px;
+  color: var(--phosphor-mid);
+  justify-content: center;
+}
+.legend-strip b { color: var(--phosphor-bright); }
+
+/* Responsive Layout for Narrower Screens */
+@media (max-width: 1120px) {
+  .term-main {
+    grid-template-columns: 235px minmax(380px, 1fr) 265px;
+  }
+  .grid-map {
+    grid-template-columns: 16px repeat(17, 22px);
+    grid-template-rows: 14px repeat(13, 21px);
+  }
+  .map-cell { width: 22px; height: 21px; font-size: 11.5px; }
+}
+@media (max-width: 900px) {
+  html, body { overflow: auto; height: auto; }
+  #app { height: auto; min-height: 100vh; }
+  .term-main {
+    grid-template-columns: 1fr;
+  }
+  .deck-panel { min-height: 320px; }
+  .log-panel { height: 280px; }
+  .special-alloc { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
 </head>
-<body>
-    <div id="overlay" style="display:none;"></div>
-    <div class="container-fluid">
-        <div id="background"></div>
-        <div id="pauseDiv" style="display:none;"></div>
+<body class="crt-on">
+<div id="app">
+  <!-- TOP TERMINAL HEADER -->
+  <header class="term-header">
+    <div class="brand-group">
+      <h1 class="brand-title">TINY_WASTE // 废土生存终端</h1>
+      <span class="brand-badge" id="modeBadge">标准废土</span>
     </div>
-    <div id="adsense" class="alert alert-info alert-dismissible bottomAD">
-    <button class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden='true'>&times;</span></button>
-    <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
-    <!-- tinywaste -->
-    <ins class="adsbygoogle"
-    style="display:block"
-        data-ad-client="ca-pub-9759799214726921"
-        data-ad-slot="2055370295"
-        data-ad-format="auto"></ins>
-    <script>
-    (adsbygoogle = window.adsbygoogle || []).push({});
-    </script>
+    <div class="clock-strip">
+      <span class="clock-readout" id="clockDisplay">2241/02/01 第1日 07:05 [白昼]</span>
+      <span class="weather-tag" id="weatherDisplay">天气: 废土微风</span>
+      <button class="tbtn sm" id="btnClockToggle" title="切换是否自动流逝游戏时间">时间: 行动推进</button>
     </div>
-</body>
-<script type="text/javascript" src="./data/loader.js"></script>
+    <div class="header-actions">
+      <button class="tbtn sm primary" id="btnQuickSave" title="快速保存到浏览器本地 (F6)">存档(F6)</button>
+      <button class="tbtn sm" id="btnSaveMgr">存取/导出</button>
+      <button class="tbtn sm" id="btnAchievements">成就</button>
+      <button class="tbtn sm" id="btnSound">音效:开</button>
+      <button class="tbtn sm" id="btnCRT">CRT:开</button>
+      <button class="tbtn sm" id="btnHelp">指南</button>
+    </div>
+  </header>
+
+  <!-- MAIN 3-COLUMN WORKSTATION -->
+  <main class="term-main">
+    <!-- LEFT RAIL: VITALS & SPECIAL -->
+    <aside class="left-rail">
+      <section class="panel" style="flex: 0 0 auto;">
+        <div class="panel-head">
+          <span>[生命体征 VITALS]</span>
+          <span id="capsDisplay" style="color:var(--amber);">瓶盖: 0</span>
+        </div>
+        <div class="panel-body" id="vitalsBody" style="overflow:visible;"></div>
+      </section>
+
+      <section class="panel" style="flex: 1;">
+        <div class="panel-head">
+          <span>[角色属性 &amp; 装备]</span>
+          <span id="techDisplay" style="color:var(--cyan);">技术: 0</span>
+        </div>
+        <div class="panel-body" id="charBody"></div>
+      </section>
+    </aside>
+
+    <!-- CENTER STAGE: INTERACTIVE GRID MAP + COMMAND DECK -->
+    <section class="center-stage">
+      <!-- FOG OF WAR GRID MAP -->
+      <section class="panel map-panel">
+        <div class="panel-head">
+          <span>[战术网格地图 // FOG OF WAR]</span>
+          <span id="mapMetaDisplay" style="font-weight:400;color:var(--phosphor-mid);">视野半径: 2 | 已探索: 0%</span>
+        </div>
+        <div class="map-container">
+          <div class="map-viewport">
+            <div class="grid-map" id="gridMap" role="grid" aria-label="废土探索网格地图"></div>
+          </div>
+          <div class="map-footer">
+            <div class="tile-telemetry" id="tileTelemetry">坐标 (08,06) 地洞庇护所</div>
+            <div class="map-controls">
+              <div class="dpad-inline">
+                <button class="tbtn sm" id="btnMoveW" title="向北移动 (W/↑)">↑</button>
+                <button class="tbtn sm" id="btnMoveA" title="向西移动 (A/←)">←</button>
+                <button class="tbtn sm" id="btnMoveS" title="向南移动 (S/↓)">↓</button>
+                <button class="tbtn sm" id="btnMoveD" title="向东移动 (D/→)">→</button>
+              </div>
+              <button class="tbtn sm cyan" id="btnScan" title="消耗6精力扩大扫描周围视野并侦测隐藏点 (E)">雷达扫描</button>
+              <button class="tbtn sm" id="btnGoHome" title="沿已探索路径返回地洞庇护所">回庇护所</button>
+            </div>
+          </div>
+          <div class="legend-strip">
+            <span><b>@</b>你</span>
+            <span><b>H</b>庇护所</span>
+            <span><b>.</b>荒野</span>
+            <span><b>▲</b>山洞</span>
+            <span><b>#</b>废墟</span>
+            <span><b>♣</b>丛林</span>
+            <span><b>V</b>村庄</span>
+            <span><b>!</b>据点</span>
+            <span><b>~</b>沙漠</span>
+            <span><b>Ω</b>7号避难所</span>
+            <span><b>M</b>月台镇</span>
+            <span><b>☢</b>C2实验场</span>
+            <span><b>T</b>商队</span>
+            <span><b>░</b>战争迷雾</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMMAND DECK -->
+      <section class="panel deck-panel">
+        <div class="deck-tabs" id="deckTabs">
+          <button class="deck-tab active" data-tab="area">[1] 区域行动</button>
+          <button class="deck-tab" data-tab="bag">[2] 背包与装备</button>
+          <button class="deck-tab" data-tab="craft">[3] 制作与庇护所</button>
+          <button class="deck-tab" data-tab="quest">[4] 任务与线索</button>
+        </div>
+        <div class="panel-body" id="deckBody"></div>
+      </section>
+    </section>
+
+    <!-- RIGHT RAIL: EVENT LOG -->
+    <aside class="panel log-panel">
+      <div class="panel-head">
+        <span>[终端事件日志 // LOG]</span>
+        <button class="tbtn sm" id="btnClearLog" title="清空当前日志显示">清屏</button>
+      </div>
+      <div class="log-filters" id="logFilters">
+        <button class="tbtn sm active" data-filter="all">全部</button>
+        <button class="tbtn sm" data-filter="explore">探索</button>
+        <button class="tbtn sm" data-filter="combat">战斗</button>
+        <button class="tbtn sm" data-filter="story">剧情</button>
+        <button class="tbtn sm" data-filter="warn">警告</button>
+      </div>
+      <div class="log-stream" id="logStream"></div>
+      <div class="log-footer">
+        <span id="logCount">0 条记录</span>
+        <span>WASD移动 · 空格扫描 · F6快存</span>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- BOOT / CHARACTER CREATION MODAL -->
+<div class="modal-backdrop" id="bootModal">
+  <div class="modal-box" style="max-width:650px;">
+    <div class="modal-head">
+      <span>ROBCO // TINYWASTE SURVIVAL TERMINAL v2.4</span>
+      <span style="font-size:11px;color:var(--cyan);">OFFLINE STANDALONE</span>
+    </div>
+    <div class="modal-body" id="bootBody"></div>
+  </div>
+</div>
+
+<!-- GENERIC MODAL (QUEST / SAVE / ACHIEVEMENTS / HELP / ENDGAME) -->
+<div class="modal-backdrop hidden" id="genericModal">
+  <div class="modal-box" id="genericModalBox">
+    <div class="modal-head">
+      <span id="genericModalTitle">终端提示</span>
+      <button class="tbtn sm" id="genericModalClose">关闭 [ESC]</button>
+    </div>
+    <div class="modal-body" id="genericModalBody"></div>
+    <div class="modal-foot" id="genericModalFoot"></div>
+  </div>
+</div>
+
 <script>
-  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+(() => {
+"use strict";
 
-  ga('create', 'UA-74398849-1', 'auto');
-  ga('send', 'pageview');
+/* =========================================================================
+   1. RETRO TERMINAL WEB AUDIO SYNTH (Zero External Dependencies)
+   ========================================================================= */
+const SFX = {
+  enabled: true,
+  ctx: null,
+  init() {
+    if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+  },
+  tone(freq, dur = 0.06, type = "square", gain = 0.045, slide = 0) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), now + dur);
+      g.gain.setValueAtTime(gain, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    } catch (_) {}
+  },
+  click() { this.tone(680, 0.035, "square", 0.03); },
+  step() { this.tone(240, 0.04, "triangle", 0.04, -50); },
+  scan() {
+    this.tone(520, 0.09, "sine", 0.045, 380);
+    setTimeout(() => this.tone(920, 0.14, "sine", 0.035, -200), 90);
+  },
+  hit() { this.tone(160, 0.08, "sawtooth", 0.06, -90); },
+  crit() {
+    this.tone(320, 0.06, "sawtooth", 0.06, 220);
+    setTimeout(() => this.tone(620, 0.1, "square", 0.05, -280), 55);
+  },
+  warn() {
+    this.tone(440, 0.09, "sawtooth", 0.045);
+    setTimeout(() => this.tone(330, 0.12, "sawtooth", 0.045), 110);
+  },
+  good() {
+    this.tone(523, 0.06, "triangle", 0.045);
+    setTimeout(() => this.tone(659, 0.07, "triangle", 0.045), 65);
+    setTimeout(() => this.tone(784, 0.11, "triangle", 0.045), 130);
+  }
+};
 
+/* =========================================================================
+   2. CORE GAME DATA (Adapted & Unified from TinyWaste_x)
+   ========================================================================= */
+const MAP_W = 17;
+const MAP_H = 13;
+const HOME_X = 8;
+const HOME_Y = 6;
+const SAVE_STORAGE_KEY = "tinywaste_terminal_save_v24";
+const BASE_TIME_MS = new Date("2241/02/01 00:00:00").getTime();
+const ORIGIN_TIME_MS = new Date("2241/02/01 07:05:00").getTime();
+
+const SPECIAL_META = {
+  endurance:  { name: "体质", code: "END", desc: "提升生命上限，减缓饥饿与口渴消耗速度。" },
+  perception: { name: "感知", code: "PER", desc: "扩大战争迷雾视野，提高暴击/发现隐秘地点的能力。" },
+  charm:      { name: "魅力", code: "CHR", desc: "优化旅行商队交易价格，解锁剧情交涉与说服分支。" },
+  luck:       { name: "运气", code: "LCK", desc: "提升暴击概率、拾荒战利品品质及正面辐射变异概率。" },
+  agility:    { name: "灵巧", code: "AGI", desc: "提升闪避率与逃跑率，是使用高科技武器装备的关键。" }
+};
+
+const BIOMES = {
+  home:    { name: "地洞庇护所", glyph: "H", rad: 0, danger: 0, moveMin: 10, desc: "你隐藏在地表下的容身之所，可休息、储物、烹饪、科研与建设设施。" },
+  moor:    { name: "荒野",       glyph: ".", rad: 0, danger: 1, moveMin: 18, desc: "贫瘠的废土荒野，散落着枯枝、干草与沙棘，游荡着变异昆虫与硬甲牛。" },
+  cave:    { name: "幽暗山洞",   glyph: "▲", rad: 0, danger: 2, moveMin: 24, dark: true, desc: "幽暗潮湿的天然矿洞，富含石块、矿石与地下水源。没有照明会消耗理智。" },
+  ruins:   { name: "废墟小镇",   glyph: "#", rad: 1, danger: 2, moveMin: 22, desc: "旧时代的城镇遗迹，残垣断壁间藏着零件、瓶子、种子与幸存者遗物。" },
+  forest:  { name: "变异丛林",   glyph: "♣", rad: 0, danger: 3, moveMin: 24, desc: "茂密的辐射畸变树林，盛产木材、草药与毒刺，野狼与猛虎出没其中。" },
+  village: { name: "幸存者村庄", glyph: "V", rad: 0, danger: 0, moveMin: 20, desc: "逃离废墟的幸存者建立的小聚落，可以交易、接取委托并打探废土秘闻。" },
+  robber:  { name: "强盗据点",   glyph: "!", rad: 0, danger: 4, moveMin: 25, desc: "武装掠夺者盘踞的营地，守卫森严但藏有大量肉干、饮料与瓶盖。" },
+  desert:  { name: "辐射沙漠",   glyph: "~", rad: 1, danger: 3, moveMin: 28, hot: true, desc: "酷热干涸的荒漠，极易流失水分，仙人掌与凶猛的蜥蜴妖是这里的主宰。" },
+  vault7:  { name: "7号避难所",  glyph: "Ω", rad: 4, danger: 4, moveMin: 30, desc: "反应堆泄露的废弃避难所，强辐射弥漫，狂暴僵尸与旧时代终端深藏于此。" },
+  station: { name: "月台镇",     glyph: "M", rad: 0, danger: 1, moveMin: 22, desc: "废弃地铁隧道改造的地下城镇，头等座与平民区暗流涌动。" },
+  lab_c2:  { name: "C2实验场",   glyph: "☢", rad: 5, danger: 5, moveMin: 32, desc: "面具人提及的绝密实验设施，重型机械守卫与终极真相静候着觉醒者。" }
+};
+
+const ITEMS = {
+  // 食物 & 水
+  water:      { name: "水",       type: "food", usable: true, volume: true, price: 10, effect: { thirst: 12, radiation: 1 }, desc: "含有微量辐射尘的水，废土最基础的生命线。" },
+  dirtyWater: { name: "脏水",     type: "food", usable: true, volume: true, price: 5,  effect: { thirst: 10, radiation: 3 }, buffUse: "illness", buffRate: 15, desc: "浑浊的污水，直接饮用有致病风险，建议过滤。" },
+  cleanWater: { name: "净水",     type: "food", usable: true, volume: true, price: 22, effect: { thirst: 16, san: 2 }, desc: "经精密净化的纯净水，在废土上堪比黄金。" },
+  hippophae:  { name: "沙棘果",   type: "food", usable: true, price: 3,  effect: { life: 3, hunger: 3, thirst: 4 }, desc: "酸涩但富含维生素的荒野野果。" },
+  greens:     { name: "蔬菜",     type: "food", usable: true, price: 8,  effect: { life: 2, hunger: 6, thirst: 5 }, desc: "并不新鲜，但好歹是绿色的。" },
+  patato:     { name: "土豆",     type: "food", usable: true, price: 8,  effect: { life: 1, hunger: 9 }, plant: true, desc: "即使在火星和废土也能顽强生长。" },
+  peanut:     { name: "花生",     type: "food", usable: true, price: 4,  effect: { life: 3, hunger: 5 }, plant: true, desc: "高热量高蛋白的耐储坚果。" },
+  cactus:     { name: "仙人掌",   type: "food", usable: true, price: 4,  effect: { life: 2, hunger: 5, thirst: 8 }, plant: true, desc: "沙漠旅人的救命植物。" },
+  herb:       { name: "草药",     type: "food", usable: true, price: 6,  effect: { life: 8, hunger: 2 }, desc: "具有温和止血与治疗作用的野生草药。" },
+  flower:     { name: "野花",     type: "food", usable: true, price: 3,  effect: { hunger: 1, san: 3 }, desc: "废土中难得的一抹生机，看着让人安心。" },
+  seed:       { name: "种子",     type: "food", usable: true, price: 4,  effect: { hunger: 2 }, plant: true, desc: "混合耐旱作物种子，可在庇护所农田种植。" },
+  meat:       { name: "生肉",     type: "food", usable: true, price: 8,  effect: { hunger: 12, san: -6, radiation: 4 }, desc: "未经烹饪的兽肉，生吃会掉理智且带辐射。" },
+  roachMeat:  { name: "蟑螂肉",   type: "food", usable: true, price: 4,  effect: { hunger: 9, san: -5, radiation: 2 }, desc: "带着怪味的变异虫肉，烤熟会好得多。" },
+  wormMeat:   { name: "虫肉",     type: "food", usable: true, price: 5,  effect: { hunger: 9, san: -4, radiation: 2 }, desc: "去掉头就能吃，蛋白质含量惊人。" },
+  toastPatato:{ name: "烤土豆",   type: "food", usable: true, price: 15, effect: { life: 5, hunger: 18, thirst: -2 }, desc: "香气扑鼻的炭烤土豆。" },
+  toastRoach: { name: "烤蟑螂",   type: "food", usable: true, price: 12, effect: { hunger: 16, thirst: -3, radiation: 1 }, desc: "焦脆可口，为什么废土蟑螂这么大？" },
+  toastMeat:  { name: "烤肉",     type: "food", usable: true, price: 24, effect: { life: 4, hunger: 26, thirst: -4, radiation: 2 }, desc: "滋滋冒油的烤兽肉，饱腹感极佳。" },
+  dryMeat:    { name: "肉干",     type: "food", usable: true, price: 22, effect: { life: 2, hunger: 24, radiation: 1 }, desc: "便于远行携带的脱水肉干。" },
+  salad:      { name: "沙拉",     type: "food", usable: true, price: 20, effect: { life: 6, hunger: 14, thirst: 8, san: 3 }, desc: "蔬菜与沙棘果拌成的清爽沙拉。" },
+  vegesoup:   { name: "蔬菜汤",   type: "food", usable: true, price: 32, effect: { life: 6, hunger: 16, thirst: 16, san: 8 }, desc: "热腾腾的蔬菜汤，喝下令人平静。" },
+  meatsoup:   { name: "肉汤",     type: "food", usable: true, price: 34, effect: { life: 8, hunger: 24, thirst: 16, energy: 8 }, desc: "浓郁鲜美的肉汤，恢复大量体力。" },
+  tea:        { name: "花茶",     type: "food", usable: true, volume: true, price: 22, effect: { thirst: 14, san: 10 }, desc: "淡淡清香，驱散废土阴霾。" },
+  dinner:     { name: "营养餐",   type: "food", usable: true, price: 65, effect: { life: 16, hunger: 42, thirst: 28, energy: 15, san: 8 }, desc: "废土顶级料理，全面恢复状态。" },
+  cola:       { name: "核子可乐", type: "food", usable: true, price: 22, effect: { thirst: 18, san: 10, radiation: 2 }, giveOnUse: { cap: 2 }, desc: "战前经典汽水，喝完附赠2个瓶盖！" },
+  qCola:      { name: "质子可乐", type: "food", usable: true, price: 35, effect: { thirst: 20, san: 14, energy: 12, radiation: 3 }, buffUse: "qCola", buffRate: 100, giveOnUse: { cap: 3 }, desc: "泛着幽蓝微光的珍稀汽水，暂时提升运气。" },
+
+  // 药剂
+  bandage:    { name: "绷带",     type: "drug", usable: true, price: 25, effect: { life: 14 }, clearBuff: "bleed", desc: "止血并恢复少量生命，清除流血状态。" },
+  cure:       { name: "治疗针",   type: "drug", usable: true, price: 65, effect: { life: 40 }, desc: "军用急救注射器，立即恢复大量生命。" },
+  antidote:   { name: "解毒剂",   type: "drug", usable: true, price: 45, effect: { thirst: 8, life: 6 }, clearBuff: "venom", desc: "迅速中和变异生物毒素，解除中毒。" },
+  kit:        { name: "抗生素",   type: "drug", usable: true, price: 50, effect: { life: 12 }, clearBuff: "illness", desc: "广谱抗菌药，治愈废土疾病。" },
+  radClear:   { name: "辐尔康",   type: "drug", usable: true, price: 80, effect: { radiation: -35 }, desc: "高效排辐射药剂，大幅降低体内辐射量。" },
+  dope:       { name: "兴奋剂",   type: "drug", usable: true, price: 70, effect: { energy: 18 }, buffUse: "dope", buffRate: 100, desc: "短时间内大幅提升攻击力并恢复精力。" },
+  mentote:    { name: "曼妥特",   type: "drug", usable: true, price: 75, effect: { san: 10 }, buffUse: "mentote", buffRate: 100, desc: "提升感知与视野，持续数小时。" },
+  inviBoy:    { name: "光学迷彩", type: "drug", usable: true, price: 180, effect: { san: 2 }, buffUse: "invisible", buffRate: 100, desc: "启动隐形力场，战斗中敌人极难命中你。" },
+
+  // 材料
+  wood:       { name: "木头",     type: "material", price: 3, desc: "建造与生火的基础木材。" },
+  stone:      { name: "石块",     type: "material", price: 2, desc: "随处可见的坚硬石块。" },
+  hay:        { name: "干草",     type: "material", price: 2, desc: "可铺设床垫或搓制绳索。" },
+  ore:        { name: "矿石",     type: "material", price: 5, desc: "可在熔炉中熔炼为金属或提炼硅。" },
+  metal:      { name: "金属",     type: "material", price: 8, desc: "制造工具、武器和设施的核心金属。" },
+  alloy:      { name: "合金",     type: "material", price: 16, desc: "高强度复合合金，高端装备必备。" },
+  part:       { name: "零件",     type: "material", price: 10, desc: "精密机械与火器配件。" },
+  cloth:      { name: "布料",     type: "material", price: 6, desc: "制作绷带、背包与服装。" },
+  fur:        { name: "毛皮",     type: "material", price: 6, desc: "变异兽皮，可加工为皮革。" },
+  leather:    { name: "皮革",     type: "material", price: 9, desc: "鞣制后的坚韧皮革。" },
+  grease:     { name: "油脂",     type: "material", price: 7, desc: "用于制作火把、长明灯与烹饪。" },
+  bone:       { name: "骨头",     type: "material", price: 4, desc: "动物骸骨，可制作骨矛与骨甲。" },
+  chitin:     { name: "甲壳",     type: "material", price: 8, desc: "巨型虫类的坚硬外壳。" },
+  venom:      { name: "毒液",     type: "material", price: 14, desc: "高浓度生物毒液，可涂覆毒箭或制药。" },
+  thorn:      { name: "毒刺",     type: "material", price: 5, desc: "带毒植物尖刺，可制作简易暗器与解毒剂。" },
+  elecWaste:  { name: "电子废料", type: "material", price: 14, desc: "废电路板与断线，修理电脑和造芯片的原料。" },
+  nucWaste:   { name: "核废料",   type: "material", price: 18, radCarry: true, desc: "带放射性的核反应堆废料，可提炼浓缩铀。" },
+  uranium:    { name: "浓缩铀",   type: "material", price: 55, radCarry: true, desc: "高能放射性核燃料，用于熔炉预热与核电池。" },
+  chip:       { name: "芯片",     type: "material", price: 60, desc: "旧时代集成电路芯片，高级电子设备核心。" },
+  gunpowder:  { name: "火药",     type: "material", price: 6, desc: "制造弹药与炸药的关键材料。" },
+  lizardSkin: { name: "蜥蜴皮",   type: "material", price: 24, desc: "沙漠蜥蜴妖的韧性鳞皮，月台镇紧俏物资。" },
+  cap:        { name: "瓶盖",     type: "currency", price: 1, desc: "废土通用硬通货。" },
+
+  // 工具 & 探测设备
+  torch:      { name: "火把",     type: "tool", light: true, price: 10, desc: "携带可驱散黑暗并+1夜间/山洞视野。" },
+  crowbar:    { name: "撬棍",     type: "tool", weapon: true, attack: 16, range: 2, speed: 10, hitrate: 1.05, cost: 2, price: 22, desc: "物理学圣剑！可撬开地洞中锁住的门。" },
+  axe:        { name: "斧头",     type: "tool", weapon: true, attack: 14, range: 1, speed: 10, hitrate: 1.0, cost: 2, price: 18, desc: "伐木工具，也可应急防身。" },
+  pickaxe:    { name: "铁镐",     type: "tool", weapon: true, attack: 14, range: 1, speed: 11, hitrate: 0.95, cost: 2, price: 18, desc: "采矿必备工具。" },
+  shovel:     { name: "铲子",     type: "tool", weapon: true, attack: 11, range: 2, speed: 10, hitrate: 1.0, cost: 2, price: 18, desc: "挖掘水井、疏通熔炉与清理废墟。" },
+  hoe:        { name: "锄头",     type: "tool", price: 16, desc: "开垦庇护所农田的农具。" },
+  unlocker:   { name: "开锁器",   type: "tool", price: 35, desc: "开启避难所储物柜与保险箱。" },
+  radar_1:    { name: "感应器",   type: "tool", vision: 1, price: 110, desc: "携带生效：地图战争迷雾视野 +1，战斗先手距离更远。" },
+  nightVision:{ name: "夜视仪",   type: "tool", nightVision: true, price: 140, desc: "携带生效：完全无视黑夜与山洞视野惩罚。" },
+  radio:      { name: "无线电台", type: "tool", usable: true, eternal: true, effect: { san: 8, energy: -3 }, price: 55, desc: "收听废土电台杂音与幸存者广播，稳定理智。" },
+
+  // 弹药
+  arrow:      { name: "箭矢",     type: "ammo", price: 3, desc: "弓弩专用弹药。" },
+  poiArrow:   { name: "毒箭",     type: "ammo", price: 6, buffUse: "venom_e", buffRate: 45, desc: "淬毒箭矢，命中使敌人持续中毒。" },
+  bullet:     { name: "子弹",     type: "ammo", price: 6, desc: "实弹枪械通用弹药。" },
+  apBullet:   { name: "破甲弹",   type: "ammo", price: 12, armorPierce: 15, desc: "高穿透弹药，削弱敌人护甲。" },
+  battery:    { name: "能量电池", type: "ammo", price: 24, desc: "激光与电浆武器专用高能电池。" },
+
+  // 武器
+  fist:       { name: "拳头",     type: "weapon", attack: 0,  range: 1, speed: 9,  hitrate: 1.0, cost: 1, desc: "赤手空拳。" },
+  stick_1:    { name: "木棒",     type: "weapon", attack: 11, range: 2, speed: 10, hitrate: 1.0, cost: 2, price: 14, desc: "结实的硬木短棒。" },
+  dagger_1:   { name: "匕首",     type: "weapon", attack: 16, range: 1, speed: 7,  hitrate: 1.05, cost: 2, price: 28, desc: "轻巧锋利的近战匕首，攻速快。" },
+  boneSpear:  { name: "骨矛",     type: "weapon", attack: 20, range: 3, speed: 11, hitrate: 0.98, cost: 3, price: 30, desc: "中距离突刺武器，可先手压制近战敌人。" },
+  knife:      { name: "砍刀",     type: "weapon", attack: 28, range: 2, speed: 9,  hitrate: 1.0, cost: 3, price: 48, desc: "废土最受欢迎的可靠大砍刀。" },
+  dagger_3:   { name: "淬毒匕首", type: "weapon", attack: 32, range: 1, speed: 7,  hitrate: 1.05, cost: 3, buffUse: "venom_e", buffRate: 55, price: 72, desc: "刀锋淬满变异蝎毒。" },
+  bow_1:      { name: "猎弓",     type: "weapon", attack: 24, range: 5, speed: 10, hitrate: 0.88, cost: 2, ammo: ["arrow", "poiArrow"], price: 45, desc: "手工长弓，中远距离风筝利器。" },
+  crossbow:   { name: "复合弩",   type: "weapon", attack: 46, range: 7, speed: 9,  hitrate: 0.95, cost: 2, ammo: ["arrow", "poiArrow"], effect: { critical: 10 }, price: 130, desc: "滑轮增压军用弩，精度与威力兼备。" },
+  pistol:     { name: "手枪",     type: "weapon", attack: 38, range: 6, speed: 9,  hitrate: 0.9, cost: 2, ammo: ["bullet", "apBullet"], price: 95, desc: "可靠的半自动手枪。" },
+  rifle_2:    { name: "废土步枪", type: "weapon", attack: 66, range: 8, speed: 12, hitrate: 0.94, cost: 3, ammo: ["bullet", "apBullet"], require: { agility: 5 }, price: 190, desc: "精准强力的半自动步枪。" },
+  hammer_2:   { name: "动力锤",   type: "weapon", attack: 96, range: 3, speed: 15, hitrate: 1.1, cost: 5, require: { endurance: 7 }, effect: { critical: 18 }, skill: { name: "震地重击", cost: 14, desc: "造成1.6倍伤害并击晕敌人1回合。" }, price: 320, desc: "液压驱动巨锤，砸碎一切装甲！" },
+  laser_2:    { name: "激光步枪", type: "weapon", attack: 112, range: 9, speed: 11, hitrate: 1.15, cost: 3, ammo: ["battery"], require: { perception: 6, agility: 6 }, skill: { name: "聚能光束", cost: 14, desc: "过载发射2倍威力高能激光。" }, price: 420, desc: "战前军用定向能步枪，Biu~Biu~Biu~" },
+  gaussRifle: { name: "高斯步枪", type: "weapon", rare: true, attack: 155, range: 11, speed: 13, hitrate: 1.2, cost: 4, ammo: ["bullet", "apBullet"], require: { perception: 7, agility: 7 }, effect: { critical: 20 }, skill: { name: "弱点狙杀", cost: 16, desc: "无视护甲造成2.2倍必暴击狙杀。" }, price: 650, desc: "电磁轨道加速步枪，废土终极动能神兵。" },
+
+  // 防具 (头/身/足)
+  respirator: { name: "防毒面具", type: "head", price: 85,  effect: { defence: 6 }, desc: "过滤沙尘与毒气，提供基础头部防护。" },
+  headring:   { name: "精神头环", type: "head", rare: true, price: 180, effect: { defence: 8, perception: 2 }, desc: "避难所脑波稳定器，感知+2且缓慢恢复理智。" },
+  cyberEye:   { name: "电子眼",   type: "head", rare: true, price: 240, effect: { defence: 10, hitrate: 20, dodge: 10, perception: 1 }, desc: "战术目镜，大幅提升命中、闪避与视野。" },
+  boneArmor:  { name: "骨甲",     type: "body", price: 38,  effect: { defence: 10 }, desc: "兽骨编织的简易护甲。" },
+  armor_1:    { name: "废土皮甲", type: "body", price: 78,  effect: { defence: 18, dodge: 3 }, desc: "厚实的强化皮革护甲。" },
+  radCloth:   { name: "防辐射服", type: "body", price: 115, effect: { defence: 14 }, radImmune: true, desc: "隔离环境辐射与辐射雨伤害，探索避难所必备！" },
+  armor_3:    { name: "合金装甲", type: "body", price: 210, effect: { defence: 36 }, require: { endurance: 6 }, desc: "轻量化军用合金护甲。" },
+  armor_lizard:{ name: "蜥蜴鳞甲",type: "body", rare: true, price: 280, effect: { defence: 44, endurance: 1 }, desc: "完整蜥蜴妖鳞皮制成，兼具韧性与自愈微效。" },
+  armor_6:    { name: "动力装甲", type: "body", rare: true, price: 520, effect: { defence: 68, attack: 25, critical: 8 }, radImmune: true, require: { endurance: 6, agility: 6 }, desc: "战前外骨骼动力甲，免疫环境辐射且战力飙升。" },
+  shoe_1:     { name: "跑鞋",     type: "foot", price: 65,  effect: { escape: 20, dodge: 5 }, desc: "让你在危险的废土跑得比怪物更快。" },
+  shoe_2:     { name: "旅行靴",   type: "foot", price: 95,  effect: { defence: 4, dodge: 6 }, moveBonus: 0.25, desc: "缩短地图移动耗时的耐穿长途战靴。" },
+  shoe_3:     { name: "战术靴",   type: "foot", rare: true, price: 160, effect: { defence: 8, dodge: 8 }, stepBonus: 1, desc: "战斗中单次进退步长+1！" },
+
+  // 任务 / 知识 / 蓝图
+  book_1:     { name: "生存手册", type: "quest", usable: true, effect: { tech: 8 }, desc: "翻阅可获得技术 +8，解锁更多制造配方。" },
+  book_cave:  { name: "土里的书", type: "quest", usable: true, effect: { tech: 15, energy: -10 }, desc: "埋在废墟屋前的科普典籍，阅读技术 +15。" },
+  dataChip:   { name: "数据晶片", type: "quest", usable: true, rare: true, effect: { tech: 25 }, desc: "7号避难所高密度技术资料，读取技术 +25。" },
+  snakeTeeth: { name: "巨蛇毒牙", type: "quest", desc: "山洞巨蛇的战利品，村庄矿工正在寻找它。" },
+  robberHead: { name: "强盗徽章", type: "quest", desc: "击败强盗头子的证明。" },
+  key_vault7: { name: "避难所身份卡", type: "quest", desc: "用于解锁7号避难所主控终端。" },
+  log_vault7: { name: "7号监管日志", type: "quest", usable: true, eternal: true, desc: "记录着避难所泄露真相与月台镇求救坐标的加密日志。" },
+  key_c2:     { name: "C2实验场磁卡", type: "quest", rare: true, desc: "面具人交给你的绝密磁卡，可开启C2实验场大门。" },
+  core_c2:    { name: "火种核心", type: "quest", rare: true, desc: "C2实验场的净世生态核心，承载着重建废土的希望。" }
+};
+
+const CREEPS = {
+  roach_1:    { name: "变异蟑螂",   hp: 34,  atk: 8,  def: 0,  range: 1, speed: 12, dodge: 5,  hit: 88, drop: { roachMeat: [2, 4] }, rare: { chitin: [1, 2, 35] } },
+  mouse_1:    { name: "废土巨鼠",   hp: 46,  atk: 9,  def: 1,  range: 1, speed: 10, dodge: 8,  hit: 90, drop: { meat: [2, 4], fur: [1, 3] }, rare: { grease: [1, 2, 40] } },
+  scorpion_1: { name: "辐射蝎",     hp: 62,  atk: 14, def: 4,  range: 1, speed: 12, dodge: 8,  hit: 90, buff: { id: "venom", rate: 30 }, drop: { wormMeat: [2, 4], chitin: [1, 3] }, rare: { venom: [1, 2, 45] } },
+  bull_1:     { name: "硬甲牛",     hp: 135, atk: 24, def: 12, range: 1, speed: 18, dodge: 0,  hit: 80, drop: { meat: [5, 8], fur: [3, 6], bone: [2, 4] }, rare: { grease: [2, 3, 50] } },
+  snake_1:    { name: "山洞巨蛇",   hp: 155, atk: 22, def: 10, range: 2, speed: 11, dodge: 16, hit: 92, boss: true, buff: { id: "venom", rate: 45 }, drop: { meat: [8, 12], venom: [3, 5], snakeTeeth: [1, 1] } },
+  wolf_1:     { name: "变异野狼",   hp: 110, atk: 28, def: 9,  range: 1, speed: 8,  dodge: 14, hit: 88, dash: 30, buff: { id: "bleed", rate: 28 }, drop: { meat: [4, 7], fur: [3, 5], bone: [2, 3] } },
+  tiger:      { name: "丛林剑齿虎", hp: 210, atk: 44, def: 20, range: 2, speed: 9,  dodge: 12, hit: 92, boss: true, dash: 40, buff: { id: "bleed", rate: 45 }, drop: { meat: [8, 12], fur: [6, 9], bone: [4, 6] }, rare: { cure: [1, 1, 45] } },
+  robber_1:   { name: "武装强盗",   hp: 105, atk: 32, def: 12, range: 4, speed: 11, dodge: 8,  hit: 86, drop: { cloth: [2, 4], cap: [8, 16] }, rare: { bullet: [4, 8, 55], dryMeat: [1, 2, 45] } },
+  robber_2:   { name: "强盗头子",   hp: 185, atk: 48, def: 24, range: 4, speed: 10, dodge: 10, hit: 90, boss: true, buff: { id: "bleed", rate: 35 }, drop: { cap: [35, 55], dryMeat: [3, 5], robberHead: [1, 1] }, rare: { pistol: [1, 1, 60], armor_1: [1, 1, 50] } },
+  lizard_1:   { name: "沙漠蜥蜴妖", hp: 175, atk: 38, def: 20, range: 2, speed: 11, dodge: 10, hit: 92, regen: 12, drop: { meat: [3, 6], bone: [2, 4], lizardSkin: [1, 3] }, rare: { venom: [2, 3, 40] } },
+  ghoul_1:    { name: "辐射僵尸",   hp: 165, atk: 34, def: 14, range: 1, speed: 13, dodge: 6,  hit: 92, radHit: 6, sanHit: 4, drop: { dryMeat: [1, 2], elecWaste: [2, 4] }, rare: { key_vault7: [1, 1, 45], radClear: [1, 1, 30] } },
+  ghoul_2:    { name: "狂暴僵尸",   hp: 215, atk: 46, def: 18, range: 2, speed: 9,  dodge: 16, hit: 88, dash: 45, radHit: 8, sanHit: 6, drop: { elecWaste: [3, 6], battery: [1, 3] }, rare: { key_vault7: [1, 1, 75], mentote: [1, 1, 40] } },
+  mutant_3:   { name: "超级变种人", hp: 360, atk: 68, def: 40, range: 5, speed: 13, dodge: 4,  hit: 90, boss: true, drop: { cap: [40, 70], alloy: [4, 8], bullet: [10, 18] }, rare: { dope: [1, 2, 65], cure: [1, 2, 60] } },
+  robot_3:    { name: "机械守卫",   hp: 340, atk: 74, def: 48, range: 8, speed: 12, dodge: 5,  hit: 96, drop: { part: [6, 12], alloy: [5, 10], elecWaste: [6, 12], battery: [2, 5] }, rare: { chip: [1, 2, 55] } },
+  robot_boss: { name: "C2核心守护者", hp: 620, atk: 88, def: 58, range: 9, speed: 12, dodge: 8, hit: 98, boss: true, radHit: 6, drop: { chip: [3, 5], alloy: [12, 18], battery: [6, 10], core_c2: [1, 1] } }
+};
+
+const RECIPES = [
+  // 手工制作 (随时可做)
+  { id: "torch",     cat: "hand", name: "火把",       req: { wood: 2, hay: 3 },            out: { torch: 1 },     costMin: 10, desc: "驱散山洞与夜晚黑暗，扩大夜间视野。" },
+  { id: "crowbar",   cat: "hand", name: "撬棍",       req: { metal: 4, stone: 2 },         out: { crowbar: 1 },   costMin: 25, desc: "基础防身武器，也是撬开庇护所工作台大门的钥匙。" },
+  { id: "stick_1",   cat: "hand", name: "木棒",       req: { wood: 4 },                    out: { stick_1: 1 },   costMin: 15, desc: "趁手的防身短棒。" },
+  { id: "bandage",   cat: "hand", name: "绷带",       req: { cloth: 2, herb: 1 },          out: { bandage: 2 },   costMin: 12, desc: "止血并恢复生命。" },
+  { id: "kettle_1",  cat: "base", name: "简易水壶",   req: { wood: 6 },                    facility: "kettle", level: 1, costMin: 25, desc: "水壶容量提升至 20，远行蓄水必备。" },
+  { id: "kettle_2",  cat: "base", name: "铁制水壶",   req: { metal: 12, part: 3 },         facility: "kettle", level: 2, tech: 15, costMin: 35, desc: "水壶容量提升至 45。" },
+  { id: "bed_1",     cat: "base", name: "草垫床铺",   req: { hay: 16, wood: 6 },           facility: "bed", level: 1, costMin: 35, desc: "升级休息设施：睡眠精力与理智恢复大幅提高。" },
+  { id: "bed_2",     cat: "base", name: "软木床",     req: { wood: 25, fur: 10, cloth: 8 },facility: "bed", level: 2, tech: 15, costMin: 60, desc: "睡眠可同时恢复生命、精力与理智。" },
+  { id: "bed_3",     cat: "base", name: "电磁恢复舱", req: { alloy: 12, part: 15, chip: 2 },facility: "bed", level: 3, tech: 45, costMin: 90, desc: "顶级睡眠舱，高效恢复全部状态并缓解辐射。" },
+  { id: "lantern",   cat: "base", name: "长明灯",     req: { grease: 4, wood: 8 },         facility: "lantern", level: 1, costMin: 30, desc: "永久驱散地洞庇护所的黑暗惩罚。" },
+  { id: "box_1",     cat: "base", name: "储物箱",     req: { wood: 18, metal: 4 },         facility: "box", level: 1, costMin: 30, desc: "在家中建造储物箱，可额外存放大量物资。" },
+  { id: "bag_up1",   cat: "base", name: "加固背包",   req: { cloth: 10, leather: 6 },      facility: "bag", level: 1, costMin: 35, desc: "背包格数上限提升至 18。" },
+  { id: "bag_up2",   cat: "base", name: "战术行军包", req: { leather: 15, part: 8, alloy: 4 }, facility: "bag", level: 2, tech: 30, costMin: 50, desc: "背包格数上限提升至 26。" },
+  { id: "cook_1",    cat: "base", name: "简易炊具",   req: { wood: 10, stone: 12 },        facility: "cook", level: 1, costMin: 35, desc: "解锁烹饪功能，制作安全美味的熟食。" },
+  { id: "filter_1",  cat: "base", name: "净水过滤器", req: { wood: 8, stone: 10, metal: 6, hay: 6 }, facility: "filter", level: 1, tech: 10, costMin: 40, desc: "将脏水过滤为饮用水。" },
+  { id: "filter_2",  cat: "base", name: "反渗透净水器", req: { alloy: 8, part: 8, chip: 1 }, facility: "filter", level: 2, tech: 35, costMin: 55, desc: "解锁【净水】制备，彻底清除水中辐射。" },
+  { id: "well_1",    cat: "base", name: "地下深水井", req: { shovel: 1, stone: 18, wood: 10 }, facility: "well", level: 1, tech: 12, costMin: 60, desc: "每天在家中稳定产出地下水。" },
+  { id: "farm_1",    cat: "base", name: "庇护所农田", req: { hoe: 1, wood: 12, water: 6 },  facility: "farm", level: 1, tech: 8, costMin: 50, desc: "开垦3块室内耕地，种植土豆/花生/仙人掌/种子。" },
+  { id: "radar_tower", cat: "base", name: "哨站雷达天线", req: { metal: 18, part: 12, elecWaste: 12 }, facility: "radar", level: 1, tech: 25, costMin: 60, desc: "大幅强化【雷达扫描】覆盖范围，并自动预报天灾。" },
+
+  // 烹饪 & 净水 (需炊具/过滤器)
+  { id: "c_water",     cat: "cook", name: "过滤脏水 → 水",   req: { dirtyWater: 2 },          out: { water: 2 },       needFac: "filter", costMin: 10, desc: "清除病菌，得到普通饮用水。" },
+  { id: "c_cleanWater",cat: "cook", name: "净化水 → 净水",   req: { water: 2 },               out: { cleanWater: 2 },  needFac: "filter", minLvl: 2, costMin: 12, desc: "去除放射性尘埃，获得珍贵净水。" },
+  { id: "c_toastPat",  cat: "cook", name: "烤土豆",          req: { patato: 1, wood: 1 },     out: { toastPatato: 1 }, needFac: "cook", costMin: 12, desc: "热乎的烤土豆，饱食+18。" },
+  { id: "c_toastRoach",cat: "cook", name: "烤蟑螂",          req: { roachMeat: 1, wood: 1 },  out: { toastRoach: 1 },  needFac: "cook", costMin: 12, desc: "去腥增香，降低辐射。" },
+  { id: "c_toastMeat", cat: "cook", name: "炭烤兽肉",        req: { meat: 1, wood: 1 },       out: { toastMeat: 1 },   needFac: "cook", costMin: 15, desc: "饱食+26，无理智惩罚。" },
+  { id: "c_dryMeat",   cat: "cook", name: "风干肉干",        req: { meat: 2, wood: 1 },       out: { dryMeat: 2 },     needFac: "cook", costMin: 20, desc: "高性价比远行干粮。" },
+  { id: "c_salad",     cat: "cook", name: "沙棘蔬菜沙拉",    req: { greens: 1, hippophae: 1 },out: { salad: 1 },       needFac: "cook", costMin: 10, desc: "补充水分、饱食与生命。" },
+  { id: "c_vegesoup",  cat: "cook", name: "蔬菜汤",          req: { greens: 2, water: 1, wood: 1 }, out: { vegesoup: 1 }, needFac: "cook", costMin: 18, desc: "恢复理智与水分。" },
+  { id: "c_meatsoup",  cat: "cook", name: "滋补肉汤",        req: { meat: 2, water: 1, wood: 1 }, out: { meatsoup: 1 }, needFac: "cook", costMin: 20, desc: "恢复大量饱食、水分与精力。" },
+  { id: "c_tea",       cat: "cook", name: "安神花茶",        req: { flower: 2, water: 1, wood: 1 }, out: { tea: 2 },    needFac: "cook", costMin: 12, desc: "有效恢复理智与水分。" },
+  { id: "c_dinner",    cat: "cook", name: "废土营养餐",      req: { toastMeat: 1, vegesoup: 1 }, out: { dinner: 1 },   needFac: "cook", tech: 20, costMin: 25, desc: "全面恢复生命、饱食、水分、精力与理智。" },
+
+  // 工作台 & 熔炉 (工具/材料/武器/防具/药剂)
+  { id: "m_metal",     cat: "work", name: "熔炼金属",   req: { ore: 2, wood: 1 },             out: { metal: 2 },     needFac: "forge", costMin: 15, desc: "在熔炉中将矿石冶炼为金属。" },
+  { id: "m_alloy",     cat: "work", name: "冶炼合金",   req: { ore: 2, metal: 3 },            out: { alloy: 2 },     needFac: "forge", tech: 25, costMin: 22, desc: "制造高强度合金。" },
+  { id: "m_uranium",   cat: "work", name: "提炼浓缩铀", req: { nucWaste: 6 },                 out: { uranium: 2 },   needFac: "forge", tech: 30, costMin: 30, desc: "从核废料中离心浓缩铀。" },
+  { id: "w_part",      cat: "work", name: "加工零件",   req: { metal: 2 },                    out: { part: 2 },      needFac: "workbench", costMin: 10, desc: "精密机械零件。" },
+  { id: "w_leather",   cat: "work", name: "鞣制皮革",   req: { fur: 2 },                      out: { leather: 2 },   needFac: "workbench", costMin: 15, desc: "将变异毛皮加工为皮革。" },
+  { id: "w_cloth",     cat: "work", name: "织造布料",   req: { hay: 4, fur: 1 },              out: { cloth: 2 },     needFac: "workbench", costMin: 15, desc: "纺织耐用的布料。" },
+  { id: "w_gunpowder", cat: "work", name: "配制火药",   req: { ore: 2, wood: 2 },             out: { gunpowder: 4 }, needFac: "workbench", tech: 15, costMin: 12, desc: "弹药推进剂。" },
+  { id: "w_chip",      cat: "work", name: "修复芯片",   req: { elecWaste: 8, alloy: 2 },      out: { chip: 1 },      needFac: "workbench", tech: 35, costMin: 35, desc: "从电子废料重构微芯片。" },
+  { id: "w_battery",   cat: "work", name: "封装能量电池", req: { elecWaste: 5, alloy: 2, uranium: 1 }, out: { battery: 4 }, needFac: "workbench", tech: 45, costMin: 25, desc: "高能电池弹药。" },
+  { id: "t_axe",       cat: "work", name: "斧头",       req: { metal: 3, wood: 4 },           out: { axe: 1 },       needFac: "workbench", costMin: 20, desc: "砍伐森林树木必备。" },
+  { id: "t_pickaxe",   cat: "work", name: "铁镐",       req: { metal: 4, wood: 4 },           out: { pickaxe: 1 },   needFac: "workbench", costMin: 20, desc: "开采山洞矿石必备。" },
+  { id: "t_shovel",    cat: "work", name: "铲子",       req: { metal: 4, wood: 4 },           out: { shovel: 1 },    needFac: "workbench", costMin: 20, desc: "挖掘水井与疏通熔炉。" },
+  { id: "t_hoe",       cat: "work", name: "锄头",       req: { metal: 3, wood: 4 },           out: { hoe: 1 },       needFac: "workbench", costMin: 20, desc: "开垦庇护所农田。" },
+  { id: "t_unlocker",  cat: "work", name: "开锁器",     req: { part: 4, metal: 2 },           out: { unlocker: 1 },  needFac: "workbench", tech: 18, costMin: 20, desc: "破解避难所储物柜和保险箱。" },
+  { id: "t_radio",     cat: "work", name: "无线电台",   req: { part: 8, elecWaste: 6 },       out: { radio: 1 },     needFac: "workbench", tech: 12, costMin: 35, desc: "随时收听废土频道恢复理智。" },
+  { id: "t_radar1",    cat: "work", name: "生命感应器", req: { part: 10, elecWaste: 8, chip: 1 }, out: { radar_1: 1 }, needFac: "workbench", tech: 30, costMin: 45, desc: "携带永久扩大迷雾视野+1！" },
+  { id: "t_nv",        cat: "work", name: "夜视仪",     req: { part: 12, elecWaste: 8, alloy: 4 }, out: { nightVision: 1 }, needFac: "workbench", tech: 35, costMin: 45, desc: "无视黑夜和山洞视野减益。" },
+
+  // 武器 & 弹药 & 防具 & 药品
+  { id: "wp_dagger1",  cat: "gear", name: "铁匕首",     req: { metal: 4, wood: 2 },           out: { dagger_1: 1 },  needFac: "workbench", costMin: 20, desc: "攻+16 / 射程1 / 高速近战。" },
+  { id: "wp_spear",    cat: "gear", name: "骨矛",       req: { bone: 6, wood: 4 },            out: { boneSpear: 1 }, needFac: "workbench", costMin: 20, desc: "攻+20 / 射程3 / 先手刺击。" },
+  { id: "wp_knife",    cat: "gear", name: "废土砍刀",   req: { metal: 8, leather: 3 },        out: { knife: 1 },     needFac: "workbench", tech: 10, costMin: 30, desc: "攻+28 / 射程2 / 可靠近战。" },
+  { id: "wp_dagger3",  cat: "gear", name: "淬毒匕首",   req: { dagger_1: 1, venom: 3 },       out: { dagger_3: 1 },  needFac: "workbench", tech: 16, costMin: 25, desc: "攻+32 / 命中高概率使敌人中毒。" },
+  { id: "wp_bow1",     cat: "gear", name: "猎弓",       req: { wood: 10, hay: 6, leather: 2 },out: { bow_1: 1 },     needFac: "workbench", costMin: 25, desc: "攻+24 / 射程5 / 使用箭矢。" },
+  { id: "wp_arrow",    cat: "gear", name: "箭矢 ×8",    req: { wood: 4, stone: 2 },           out: { arrow: 8 },     needFac: "workbench", costMin: 10, desc: "基础远程箭矢。" },
+  { id: "wp_poiArrow", cat: "gear", name: "毒箭 ×6",    req: { arrow: 6, venom: 1 },          out: { poiArrow: 6 },  needFac: "workbench", tech: 14, costMin: 12, desc: "附带剧毒持续伤害的箭矢。" },
+  { id: "wp_crossbow", cat: "gear", name: "复合弩",     req: { alloy: 6, part: 8, leather: 4 }, out: { crossbow: 1 },needFac: "workbench", tech: 28, costMin: 45, desc: "攻+46 / 射程7 / 高暴击远程。" },
+  { id: "wp_bullet",   cat: "gear", name: "子弹 ×10",   req: { metal: 4, gunpowder: 4 },      out: { bullet: 10 },   needFac: "workbench", tech: 18, costMin: 15, desc: "通用枪械弹药。" },
+  { id: "wp_apBullet", cat: "gear", name: "破甲弹 ×8",  req: { alloy: 3, gunpowder: 6 },      out: { apBullet: 8 },  needFac: "workbench", tech: 35, costMin: 20, desc: "削弱敌人护甲的军用穿甲弹。" },
+  { id: "wp_pistol",   cat: "gear", name: "手枪",       req: { metal: 10, part: 8 },          out: { pistol: 1 },    needFac: "workbench", tech: 20, costMin: 40, desc: "攻+38 / 射程6 / 使用子弹。" },
+  { id: "wp_rifle2",   cat: "gear", name: "废土步枪",   req: { alloy: 8, part: 12, wood: 6 }, out: { rifle_2: 1 },   needFac: "workbench", tech: 32, costMin: 55, desc: "攻+66 / 射程8 / 强力步枪。" },
+  { id: "wp_hammer2",  cat: "gear", name: "动力锤",     req: { alloy: 14, part: 14, battery: 3 }, out: { hammer_2: 1 }, needFac: "workbench", tech: 45, costMin: 65, desc: "攻+96 / 技能【震地重击】击晕敌人。" },
+  { id: "wp_laser2",   cat: "gear", name: "激光步枪",   req: { alloy: 12, chip: 2, elecWaste: 10, battery: 2 }, out: { laser_2: 1 }, needFac: "workbench", tech: 55, costMin: 70, desc: "攻+112 / 射程9 / 技能【聚能光束】。" },
+  { id: "wp_gauss",    cat: "gear", name: "高斯步枪",   req: { alloy: 18, chip: 3, part: 18, uranium: 2 }, out: { gaussRifle: 1 }, needFac: "workbench", tech: 70, costMin: 90, desc: "攻+155 / 射程11 / 技能【弱点狙杀】。" },
+
+  { id: "ar_bone",     cat: "gear", name: "骨甲",       req: { bone: 10, cloth: 4 },          out: { boneArmor: 1 }, needFac: "workbench", costMin: 25, desc: "防+10 基础护甲。" },
+  { id: "ar_leather",  cat: "gear", name: "废土皮甲",   req: { leather: 10, cloth: 6 },       out: { armor_1: 1 },   needFac: "workbench", tech: 10, costMin: 35, desc: "防+18 / 闪避+3%。" },
+  { id: "ar_rad",      cat: "gear", name: "防辐射服",   req: { cloth: 12, leather: 6, alloy: 4 }, out: { radCloth: 1 }, needFac: "workbench", tech: 25, costMin: 45, desc: "防+14 / 免疫环境辐射与辐射雨。" },
+  { id: "ar_alloy",    cat: "gear", name: "合金装甲",   req: { alloy: 12, leather: 8, part: 6 }, out: { armor_3: 1 }, needFac: "workbench", tech: 35, costMin: 55, desc: "防+36 坚固军用护甲。" },
+  { id: "ar_lizard",   cat: "gear", name: "蜥蜴鳞甲",   req: { lizardSkin: 10, leather: 8 },  out: { armor_lizard: 1 }, needFac: "workbench", tech: 38, costMin: 55, desc: "防+44 / 体质+1。" },
+  { id: "ar_power",    cat: "gear", name: "动力装甲",   req: { alloy: 22, chip: 3, part: 20, uranium: 4 }, out: { armor_6: 1 }, needFac: "workbench", tech: 65, costMin: 95, desc: "防+68 / 攻+25 / 免疫环境辐射。" },
+  { id: "ar_resp",     cat: "gear", name: "防毒面具",   req: { leather: 4, part: 4, cloth: 4 }, out: { respirator: 1 }, needFac: "workbench", tech: 15, costMin: 25, desc: "头部防+6，抵御沙尘暴与毒气。" },
+  { id: "ar_eye",      cat: "gear", name: "战术电子眼", req: { chip: 2, part: 10, elecWaste: 8 }, out: { cyberEye: 1 }, needFac: "workbench", tech: 48, costMin: 50, desc: "头部防+10 / 命中+20% / 闪避+10% / 感知+1。" },
+  { id: "ar_shoe2",    cat: "gear", name: "旅行靴",     req: { leather: 8, cloth: 6 },        out: { shoe_2: 1 },    needFac: "workbench", tech: 14, costMin: 25, desc: "缩短25%地图移动时间。" },
+  { id: "ar_shoe3",    cat: "gear", name: "战术靴",     req: { leather: 10, alloy: 4, part: 6 }, out: { shoe_3: 1 }, needFac: "workbench", tech: 36, costMin: 40, desc: "战斗中单次进退步长+1。" },
+
+  { id: "dr_cure",     cat: "gear", name: "治疗针",     req: { herb: 4, cleanWater: 1, part: 1 }, out: { cure: 1 },  needFac: "workbench", tech: 16, costMin: 20, desc: "立即恢复40生命。" },
+  { id: "dr_anti",     cat: "gear", name: "解毒剂",     req: { herb: 3, thorn: 2, water: 1 }, out: { antidote: 1 },  needFac: "workbench", tech: 10, costMin: 15, desc: "解除中毒并补水。" },
+  { id: "dr_rad",      cat: "gear", name: "辐尔康",     req: { herb: 4, cleanWater: 2, elecWaste: 2 }, out: { radClear: 1 }, needFac: "workbench", tech: 26, costMin: 25, desc: "清除35点辐射。" },
+  { id: "dr_dope",     cat: "gear", name: "战斗兴奋剂", req: { herb: 3, venom: 1, flower: 2 }, out: { dope: 1 },     needFac: "workbench", tech: 22, costMin: 18, desc: "临时大幅提升攻击力并恢复精力。" }
+];
+
+const BUFF_META = {
+  starve:     { name: "饥饿",   type: "bad",  desc: "饱食过低，精力消耗加快。" },
+  starve_crit:{ name: "濒死饥饿", type: "bad", desc: "饱食耗尽，生命持续流失！" },
+  thirst:     { name: "干渴",   type: "bad",  desc: "水分不足，理智缓慢下降。" },
+  thirst_crit:{ name: "严重脱水", type: "bad", desc: "极度缺水，生命迅速流失！" },
+  dark:       { name: "黑暗",   type: "bad",  desc: "身处无照明黑暗区域，理智持续下降。" },
+  desert:     { name: "酷热",   type: "bad",  desc: "沙漠高温导致水分加速流失。" },
+  rad_zone:   { name: "辐射暴露", type: "bad", desc: "处于高辐射区，辐射值不断攀升。" },
+  sandstorm:  { name: "沙尘暴", type: "bad",  desc: "视野大幅缩小，野外行动消耗加重。" },
+  rad_rain:   { name: "辐射雨", type: "bad",  desc: "酸涩的放射性雨水正侵蚀地表，请尽快回室内或穿防辐射服。" },
+  bleed:      { name: "流血",   type: "bad",  desc: "伤口持续渗血，使用绷带止血。" },
+  venom:      { name: "中毒",   type: "bad",  desc: "毒素侵蚀生命，需使用解毒剂。" },
+  illness:    { name: "疾病",   type: "bad",  desc: "身体虚弱，生命缓慢下降，需抗生素治愈。" },
+  dope:       { name: "兴奋",   type: "good", desc: "攻击力临时 +25%。" },
+  mentote:    { name: "敏锐",   type: "good", desc: "感知临时 +2，视野扩大。" },
+  qCola:      { name: "好兆头", type: "good", desc: "运气临时 +2。" },
+  invisible:  { name: "光学迷彩", type: "good", desc: "隐身力场启动，闪避率临时 +55%。" },
+  stonelike:  { name: "辐射硬化", type: "good", desc: "轻度辐射变异使皮肤坚硬：防御 +8。" },
+  hulk:       { name: "辐射突变", type: "good", desc: "辐射变异使肌肉膨胀：体质 +2。" },
+  anaemia:    { name: "辐射贫血", type: "bad", desc: "强辐射导致造血受损，请尽快服用辐尔康。" }
+};
+
+const ACHIEVEMENTS = [
+  { id: "first_step",  name: "踏入废土",   desc: "首次离开地洞探索未知迷雾。" },
+  { id: "first_blood", name: "废土猎手",   desc: "赢得第一场战斗胜利。" },
+  { id: "home_maker",  name: "地下工程师", desc: "撬开工作台并建成至少3项庇护所设施。" },
+  { id: "day_7",       name: "第七日",     desc: "在残酷废土中存活满 7 天。" },
+  { id: "explorer_50", name: "制图大师",   desc: "揭开超过 50% 的网格战争迷雾。" },
+  { id: "vault_diver", name: "7号探秘者",  desc: "读取7号避难所监管终端机密。" },
+  { id: "station_hero",name: "月台调停者", desc: "解决月台镇危机并面见神秘面具人。" },
+  { id: "c2_truth",    name: "火种觉醒",   desc: "攻克C2实验场，夺回火种核心！" }
+];
+
+/* =========================================================================
+   3. WORLD GENERATOR (17x13 Interactive Grid + Authentic Landmarks)
+   ========================================================================= */
+function makeTile(x, y, biome, landmark = null) {
+  const b = BIOMES[biome];
+  const tile = {
+    x, y,
+    biome,
+    fog: 0, // 0=unexplored, 1=explored, 2=visible
+    landmark, // { id, name, done }
+    resources: [],
+    trashLeft: 0,
+    enemies: [],
+    discoveredLoot: false
+  };
+  // Populate default resources & enemies by biome
+  if (biome === "moor") {
+    tile.resources = [
+      { id: "wood_pile", name: "枯枝堆", get: { wood: 3 }, val: 5, max: 6, energy: 4 },
+      { id: "grass",     name: "荒草丛", get: { hay: 4 },  val: 6, max: 6, energy: 3 }
+    ];
+    if ((x + y) % 2 === 0) tile.resources.push({ id: "hippophae", name: "沙棘丛", get: { hippophae: 3 }, val: 4, max: 5, energy: 4 });
+    tile.trashLeft = 4;
+    tile.enemies = ["roach_1", "mouse_1", "bull_1"];
+  } else if (biome === "cave") {
+    tile.resources = [
+      { id: "stone", name: "碎石堆", get: { stone: 5 }, val: 8, max: 8, energy: 5 },
+      { id: "ore",   name: "铁矿脉", get: { ore: 4 },   val: 6, max: 6, energy: 6, reqTool: "pickaxe" },
+      { id: "spring",name: "地下泉眼", get: { water: 5 }, val: 4, max: 5, energy: 5 }
+    ];
+    tile.trashLeft = 4;
+    tile.enemies = ["mouse_1", "scorpion_1"];
+  } else if (biome === "ruins") {
+    tile.resources = [
+      { id: "dirty_well", name: "废弃水井", get: { dirtyWater: 6 }, val: 5, max: 6, energy: 5 },
+      { id: "old_field",  name: "荒废菜地", get: { patato: 2, seed: 3 }, val: 3, max: 4, energy: 5 }
+    ];
+    tile.trashLeft = 6;
+    tile.enemies = ["roach_1", "mouse_1", "robber_1"];
+  } else if (biome === "forest") {
+    tile.resources = [
+      { id: "trees", name: "变异林木", get: { wood: 6 }, val: 7, max: 8, energy: 5, reqTool: "axe" },
+      { id: "herbs", name: "草药丛",   get: { herb: 3, flower: 2 }, val: 4, max: 5, energy: 4 },
+      { id: "thorns",name: "毒刺丛",   get: { thorn: 3 }, val: 4, max: 4, energy: 4 }
+    ];
+    tile.trashLeft = 3;
+    tile.enemies = ["wolf_1", "mouse_1", "tiger"];
+  } else if (biome === "village") {
+    tile.resources = [
+      { id: "v_farm", name: "共享菜地", get: { greens: 3, seed: 3 }, val: 4, max: 4, energy: 4 }
+    ];
+    tile.trashLeft = 2;
+    tile.enemies = [];
+  } else if (biome === "robber") {
+    tile.resources = [];
+    tile.trashLeft = 6;
+    tile.enemies = ["robber_1"];
+  } else if (biome === "desert") {
+    tile.resources = [
+      { id: "cactus", name: "仙人掌群", get: { cactus: 4 }, val: 5, max: 6, energy: 5 }
+    ];
+    tile.trashLeft = 3;
+    tile.enemies = ["lizard_1", "scorpion_1"];
+  } else if (biome === "vault7") {
+    tile.resources = [
+      { id: "e_scrap", name: "电子回收舱", get: { elecWaste: 5 }, val: 6, max: 6, energy: 6 },
+      { id: "n_pool",  name: "核废料池",   get: { nucWaste: 4 },  val: 5, max: 5, energy: 6 }
+    ];
+    tile.trashLeft = 6;
+    tile.enemies = ["ghoul_1", "ghoul_2"];
+  } else if (biome === "station") {
+    tile.resources = [
+      { id: "rubble", name: "隧道杂物堆", get: { stone: 5, metal: 3 }, val: 5, max: 5, energy: 6, reqTool: "shovel" }
+    ];
+    tile.trashLeft = 4;
+    tile.enemies = [];
+  } else if (biome === "lab_c2") {
+    tile.resources = [
+      { id: "c2_rack", name: "军工元件架", get: { elecWaste: 6, alloy: 3 }, val: 5, max: 5, energy: 7 }
+    ];
+    tile.trashLeft = 6;
+    tile.enemies = ["mutant_3", "robot_3"];
+  }
+  return tile;
+}
+
+function generateWorld() {
+  const grid = [];
+  for (let y = 0; y < MAP_H; y++) {
+    const row = [];
+    for (let x = 0; x < MAP_W; x++) {
+      // Natural zoned geography radiating from center (8,6)
+      let biome = "moor";
+      const dist = Math.hypot(x - HOME_X, y - HOME_Y);
+      if (x <= 5 && y <= 5) biome = (x + y) % 3 === 0 ? "cave" : "forest";
+      else if (x >= 11 && y >= 7) biome = "desert";
+      else if (x >= 12 && y <= 5) biome = (x + y) % 2 === 0 ? "ruins" : "moor";
+      else if (x <= 5 && y >= 8) biome = (x + y) % 2 === 0 ? "forest" : "moor";
+      else if (dist > 5.5 && y <= 2) biome = "cave";
+      else if (dist > 6 && y >= 10) biome = "desert";
+      else if ((x * 7 + y * 13) % 11 === 0 && dist > 2) biome = "ruins";
+      else if ((x * 5 + y * 3) % 9 === 0 && dist > 1.8) biome = "cave";
+      else if ((x * 3 + y * 11) % 8 === 0 && dist > 2.2) biome = "forest";
+
+      row.push(makeTile(x, y, biome));
+    }
+    grid.push(row);
+  }
+
+  // Place core TinyWaste landmarks in strategic, discoverable locations
+  const setLM = (x, y, biome, id, name) => {
+    grid[y][x] = makeTile(x, y, biome, { id, name, done: false });
+  };
+
+  setLM(HOME_X, HOME_Y, "home", "home_shelter", "地洞庇护所");
+  // Ensure gentle Moor right next to home
+  grid[HOME_Y][HOME_X + 1] = makeTile(HOME_X + 1, HOME_Y, "moor");
+  grid[HOME_Y][HOME_X - 1] = makeTile(HOME_X - 1, HOME_Y, "moor");
+  grid[HOME_Y - 1][HOME_X] = makeTile(HOME_X, HOME_Y - 1, "moor");
+  grid[HOME_Y + 1][HOME_X] = makeTile(HOME_X, HOME_Y + 1, "moor");
+
+  // Early game landmarks (close ring)
+  setLM(6, 4,  "cave",    "cave_shadow",  "山洞深处阴影");
+  setLM(11, 5, "ruins",   "ruins_houses", "废墟空木屋群");
+  setLM(9, 9,  "village", "village_hub",  "幸存者村庄");
+
+  // Mid game landmarks
+  setLM(3, 3,  "robber",  "robber_camp",  "强盗头子营地");
+  setLM(14, 9, "vault7",  "vault7_main",  "7号避难所主控室");
+  setLM(13, 11,"station", "station_town", "月台镇地下站");
+
+  // Endgame landmark
+  setLM(15, 2, "lab_c2",  "c2_chamber",   "C2实验场核心区");
+
+  // Bonus hidden wasteland caches
+  setLM(2, 10, "ruins",   "cache_supply", "战前军用补给箱");
+  setLM(10, 1, "cave",    "cache_miner",  "废弃矿工营地");
+
+  return grid;
+}
+
+/* =========================================================================
+   4. GAME STATE & ENGINE
+   ========================================================================= */
+let G = null; // Master game state
+let activeDeckTab = "area";
+let activeCraftCat = "base";
+let activeBagFilter = "all";
+let activeLogFilter = "all";
+let realtimeClock = false;
+let realtimeTimer = null;
+let walkTimer = null;
+
+function createInitialState(specials, beginner = false) {
+  const s = {
+    version: "2.4",
+    beginner,
+    timeMs: ORIGIN_TIME_MS,
+    x: HOME_X,
+    y: HOME_Y,
+    hp: 100,
+    hpMax: 100,
+    hunger: 100,
+    thirst: 100,
+    energy: 100,
+    san: 100,
+    rad: 0,
+    tech: 0,
+    special: { ...specials },
+    equip: { weapon: "", ammo: "", head: "", body: "", foot: "" },
+    bag: { wood: 8, metal: 5, water: 5, hippophae: 4 },
+    box: {},
+    bagCap: 12,
+    kettleCap: 10,
+    facilities: {
+      workbench: 0, // 0 locked, 1 unlocked via crowbar
+      computer: 0,  // 0 broken, 1 repaired
+      forge: 0,     // 0 clogged, 1 cleared, 2 heated
+      bed: 0,
+      lantern: 0,
+      box: 0,
+      bag: 0,
+      kettle: 0,
+      cook: 0,
+      filter: 0,
+      well: 0,
+      farm: 0,
+      radar: 0
+    },
+    wellWater: 0,
+    lastWellMs: ORIGIN_TIME_MS,
+    farmPlots: [], // [{ crop, readyMs }]
+    buffs: {}, // id -> { expireMs (0 = conditional) }
+    weather: { type: "clear", changeMs: ORIGIN_TIME_MS + 48 * 3600000 },
+    caravan: { active: true, x: 9, y: 7, expireMs: ORIGIN_TIME_MS + 72 * 3600000, stock: {} },
+    flags: {
+      originVisited: false,
+      caveShadowDone: false,
+      snakeKilled: false,
+      ruinsBookDone: false,
+      ruinsFarmerDone: false,
+      robberDefeated: false,
+      villageHelped: false,
+      vault7TerminalDone: false,
+      vault7SafeDone: false,
+      stationResolved: false,
+      c2Unlocked: false,
+      c2Won: false,
+      kills: 0,
+      scavenges: 0,
+      scans: 0
+    },
+    achievements: [],
+    combat: null,
+    dead: false,
+    deathReason: "",
+    grid: generateWorld(),
+    logs: []
+  };
+  return s;
+}
+
+function formatClock(ms) {
+  const d = new Date(ms);
+  const day = Math.floor((ms - BASE_TIME_MS) / 86400000) + 1;
+  const yy = d.getFullYear();
+  const mo = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  const isNight = d.getHours() >= 20 || d.getHours() < 6;
+  return { full: `${yy}/${mo}/${dd} 第${day}日 ${hh}:${mm} [${isNight ? "夜晚" : "白昼"}]`, short: `D${String(day).padStart(2,"0")} ${hh}:${mm}`, day, isNight };
+}
+
+function addLog(cat, text) {
+  const clk = formatClock(G.timeMs);
+  const tagMap = {
+    sys: "[系统]",
+    explore: "[探索]",
+    combat: "[战斗]",
+    story: "[剧情]",
+    warn: "[警告]",
+    craft: "[制造]"
+  };
+  G.logs.unshift({ ts: clk.short, cat, tag: tagMap[cat] || "[日志]", text });
+  if (G.logs.length > 220) G.logs.pop();
+  renderLog();
+}
+
+function getStat(key) {
+  let val = G.special[key] || 0;
+  // Equipment bonuses
+  Object.values(G.equip).forEach(id => {
+    if (id && ITEMS[id]?.effect?.[key]) val += ITEMS[id].effect[key];
+  });
+  // Buff bonuses
+  if (key === "perception" && G.buffs.mentote) val += 2;
+  if (key === "luck" && G.buffs.qCola) val += 2;
+  if (key === "endurance" && G.buffs.hulk) val += 2;
+  return Math.max(1, Math.floor(val));
+}
+
+function getCombatStats() {
+  const end = getStat("endurance");
+  const per = getStat("perception");
+  const lck = getStat("luck");
+  const agi = getStat("agility");
+  const wId = G.equip.weapon || "fist";
+  const w = ITEMS[wId] || ITEMS.fist;
+
+  let atk = 6 + Math.floor(end * 0.8) + (w.attack || 0);
+  let def = 0;
+  let crit = Math.max(2, (lck - 3) * 3 + (per - 4) * 1.5);
+  let dodge = Math.max(0, (agi - 3) * 2.5);
+  let hit = 90 + (per - 4) * 2;
+  let escape = Math.min(92, Math.max(20, 42 + (agi - 4) * 6));
+  let step = 1;
+
+  Object.values(G.equip).forEach(id => {
+    if (!id || !ITEMS[id]) return;
+    const it = ITEMS[id];
+    if (it.effect) {
+      if (it.effect.attack) atk += it.effect.attack;
+      if (it.effect.defence) def += it.effect.defence;
+      if (it.effect.critical) crit += it.effect.critical;
+      if (it.effect.dodge) dodge += it.effect.dodge;
+      if (it.effect.hitrate) hit += it.effect.hitrate;
+      if (it.effect.escape) escape += it.effect.escape;
+    }
+    if (it.stepBonus) step += it.stepBonus;
+  });
+
+  if (G.buffs.dope) atk = Math.round(atk * 1.25);
+  if (G.buffs.stonelike) def += 8;
+  if (G.buffs.invisible) dodge += 55;
+  if (G.san <= 15) hit -= 20;
+
+  return {
+    weaponId: wId,
+    weapon: w,
+    atk: Math.max(1, Math.round(atk)),
+    def: Math.max(0, Math.round(def)),
+    crit: Math.min(85, Math.max(0, Math.round(crit))),
+    dodge: Math.min(85, Math.max(0, Math.round(dodge))),
+    hit: Math.min(130, Math.max(35, Math.round(hit * (w.hitrate || 1)))),
+    escape: Math.min(95, Math.round(escape)),
+    range: w.range || 1,
+    speed: w.speed || 10,
+    step
+  };
+}
+
+function hasRadImmune() {
+  const body = G.equip.body ? ITEMS[G.equip.body] : null;
+  return !!(body && body.radImmune);
+}
+
+function hasLightSource() {
+  return (G.bag.torch > 0) || (G.bag.nightVision > 0) || (G.x === HOME_X && G.y === HOME_Y && G.facilities.lantern > 0);
+}
+
+function getVisionRadius(extra = 0) {
+  const per = getStat("perception");
+  let r = 1.6 + (per >= 6 ? 0.8 : 0) + (per >= 9 ? 0.7 : 0);
+  if (G.bag.radar_1 > 0) r += 1.0;
+  if (G.buffs.mentote) r += 0.8;
+  const clk = formatClock(G.timeMs);
+  const nv = G.bag.nightVision > 0;
+  if (clk.isNight && !nv) r -= (G.bag.torch > 0 ? 0.2 : 0.7);
+  if (G.weather.type === "sandstorm" && !nv) r -= 0.8;
+  return Math.max(1.2, r + extra);
+}
+
+function updateFogOfWar(extraRadius = 0) {
+  const r = getVisionRadius(extraRadius);
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      const tile = G.grid[y][x];
+      const d = Math.hypot(x - G.x, y - G.y);
+      if (d <= r) {
+        tile.fog = 2;
+      } else if (tile.fog === 2) {
+        tile.fog = 1;
+      }
+    }
+  }
+  // Check explorer achievement
+  let seen = 0;
+  for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) if (G.grid[y][x].fog > 0) seen++;
+  if (seen / (MAP_W * MAP_H) >= 0.5) unlockAchievement("explorer_50");
+}
+
+function recalcLimits() {
+  const end = getStat("endurance");
+  const baseMax = Math.round(100 * (1 + (end - 4) * 0.08));
+  const radPenalty = Math.floor(G.rad / 5);
+  G.hpMax = Math.max(10, baseMax - radPenalty);
+  if (G.buffs.anaemia) G.hpMax = Math.max(10, Math.floor(G.hpMax * 0.78));
+  G.hp = Math.min(G.hp, G.hpMax);
+  G.hunger = clamp(G.hunger, 0, 100);
+  G.thirst = clamp(G.thirst, 0, 100);
+  G.energy = clamp(G.energy, 0, 100);
+  G.san = clamp(G.san, -50, 100);
+  G.rad = clamp(G.rad, 0, 500);
+  document.body.classList.toggle("low-san", G.san <= 15);
+}
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function countBagSlots() {
+  let slots = 0;
+  for (const id in G.bag) {
+    if (G.bag[id] > 0 && id !== "cap" && !ITEMS[id]?.volume) slots++;
+  }
+  return slots;
+}
+
+function totalLiquidInBag() {
+  let sum = 0;
+  for (const id in G.bag) {
+    if (G.bag[id] > 0 && ITEMS[id]?.volume) sum += G.bag[id];
+  }
+  return sum;
+}
+
+function addItem(id, qty = 1, silent = false) {
+  if (!ITEMS[id] || qty <= 0) return true;
+  if (ITEMS[id].volume) {
+    const space = G.kettleCap - totalLiquidInBag();
+    if (space <= 0) {
+      if (!silent) addLog("warn", `水壶已满(${G.kettleCap})，无法装入更多【${ITEMS[id].name}】！请升级水壶或存入箱子。`);
+      return false;
+    }
+    const actual = Math.min(qty, space);
+    G.bag[id] = (G.bag[id] || 0) + actual;
+    if (actual < qty && !silent) addLog("warn", `水壶容量不足，只装入了 ${actual} 份【${ITEMS[id].name}】。`);
+    return true;
+  }
+  if (id !== "cap" && !G.bag[id] && countBagSlots() >= G.bagCap) {
+    if (!silent) addLog("warn", `背包已满(${countBagSlots()}/${G.bagCap})，无法拾取【${ITEMS[id].name}】！`);
+    return false;
+  }
+  G.bag[id] = (G.bag[id] || 0) + qty;
+  return true;
+}
+
+function removeItem(id, qty = 1) {
+  if (!G.bag[id] || G.bag[id] < qty) return false;
+  G.bag[id] -= qty;
+  if (G.bag[id] <= 0) {
+    delete G.bag[id];
+    for (const slot in G.equip) {
+      if (G.equip[slot] === id) G.equip[slot] = "";
+    }
+  }
+  return true;
+}
+
+function getOwnedCount(id, includeBox = false) {
+  let n = G.bag[id] || 0;
+  if (includeBox && G.x === HOME_X && G.y === HOME_Y && G.facilities.box > 0) {
+    n += (G.box[id] || 0);
+  }
+  return n;
+}
+
+function consumeMaterials(req, includeBox = false) {
+  for (const id in req) {
+    if (getOwnedCount(id, includeBox) < req[id]) return false;
+  }
+  for (const id in req) {
+    let need = req[id];
+    const fromBag = Math.min(G.bag[id] || 0, need);
+    if (fromBag > 0) removeItem(id, fromBag);
+    need -= fromBag;
+    if (need > 0 && includeBox && G.box[id]) {
+      G.box[id] -= need;
+      if (G.box[id] <= 0) delete G.box[id];
+    }
+  }
+  return true;
+}
+
+function unlockAchievement(id) {
+  if (G.achievements.includes(id)) return;
+  const ach = ACHIEVEMENTS.find(a => a.id === id);
+  if (!ach) return;
+  G.achievements.push(id);
+  SFX.good();
+  addLog("story", `★ 解锁成就【${ach.name}】：${ach.desc}`);
+}
+
+function refreshCaravanStock() {
+  const pool = ["water", "cleanWater", "dryMeat", "patato", "metal", "part", "cloth", "leather", "bullet", "arrow", "bandage", "cure", "radClear", "antidote", "elecWaste", "cola", "qCola", "mentote", "alloy", "battery"];
+  const stock = {};
+  const count = 8;
+  const shuffled = pool.slice().sort(() => Math.random() - 0.5).slice(0, count);
+  shuffled.forEach(id => {
+    stock[id] = Math.floor(Math.random() * 6) + 2;
+  });
+  // Spawn caravan near home on a moor/village tile
+  const spots = [[9,7],[7,7],[9,5],[7,5],[10,6],[6,6]];
+  const pick = spots[Math.floor(Math.random() * spots.length)];
+  G.caravan = {
+    active: true,
+    x: pick[0],
+    y: pick[1],
+    expireMs: G.timeMs + 60 * 3600000,
+    stock
+  };
+}
+
+/* =========================================================================
+   5. TIME PROGRESSION, SURVIVAL TICK & WEATHER DISASTERS
+   ========================================================================= */
+function advanceTime(minutes, mode = "normal") {
+  if (G.dead || minutes <= 0) return;
+  G.timeMs += minutes * 60000;
+  const end = getStat("endurance");
+  const mult = G.beginner ? 0.58 : 1.0;
+  const endFactor = Math.max(0.45, 1 - (end - 4) * 0.05);
+
+  const hungerRate = mode === "sleep" ? 0.032 : (mode === "work" ? 0.095 : 0.068);
+  const thirstRate = mode === "sleep" ? 0.042 : (mode === "work" ? 0.125 : 0.092);
+
+  G.hunger -= minutes * hungerRate * endFactor * mult;
+  G.thirst -= minutes * thirstRate * endFactor * mult;
+
+  const tile = G.grid[G.y][G.x];
+  const biome = BIOMES[tile.biome];
+  const indoors = tile.biome === "home" || tile.biome === "cave" || tile.biome === "station";
+
+  // Environmental buffs
+  delete G.buffs.dark;
+  delete G.buffs.desert;
+  delete G.buffs.rad_zone;
+  delete G.buffs.sandstorm;
+  delete G.buffs.rad_rain;
+
+  if ((biome.dark || (tile.biome === "home" && G.facilities.lantern === 0)) && !hasLightSource()) {
+    G.buffs.dark = { expireMs: 0 };
+    if (mode !== "sleep") G.san -= minutes * 0.07 * mult;
+  }
+  if (biome.hot) {
+    G.buffs.desert = { expireMs: 0 };
+    G.thirst -= minutes * 0.09 * mult;
+  }
+  let radGain = 0;
+  if (biome.rad > 0 && !hasRadImmune()) {
+    G.buffs.rad_zone = { expireMs: 0 };
+    radGain += biome.rad * (minutes / 30);
+  }
+  // Carry radioactive materials
+  if ((G.bag.nucWaste > 0 || G.bag.uranium > 0) && !hasRadImmune()) {
+    radGain += (G.bag.uranium > 0 ? 1.5 : 0.6) * (minutes / 30);
+  }
+  // Weather disaster effects
+  if (G.weather.type === "sandstorm" && !indoors) {
+    G.buffs.sandstorm = { expireMs: 0 };
+    if (G.equip.head !== "respirator") {
+      G.thirst -= minutes * 0.06 * mult;
+      G.energy -= minutes * 0.05 * mult;
+    }
+  }
+  if (G.weather.type === "rad_rain" && !indoors && !hasRadImmune()) {
+    G.buffs.rad_rain = { expireMs: 0 };
+    radGain += 1.6 * (minutes / 30);
+  }
+  if (radGain > 0) G.rad += radGain * mult;
+
+  // Headring passive sanity regen
+  if (G.equip.head === "headring") G.san += minutes * 0.04;
+  // Lizard armor mild regen
+  if (G.equip.body === "armor_lizard" && G.hp < G.hpMax) G.hp = Math.min(G.hpMax, G.hp + minutes * 0.03);
+
+  // Vital status checks
+  delete G.buffs.starve; delete G.buffs.starve_crit;
+  if (G.hunger <= 0) {
+    G.buffs.starve_crit = { expireMs: 0 };
+    G.hp -= minutes * 0.09 * mult;
+    G.deathReason = "活活饿死";
+  } else if (G.hunger <= 28) {
+    G.buffs.starve = { expireMs: 0 };
+    G.energy -= minutes * 0.03;
+  }
+
+  delete G.buffs.thirst; delete G.buffs.thirst_crit;
+  if (G.thirst <= 0) {
+    G.buffs.thirst_crit = { expireMs: 0 };
+    G.hp -= minutes * 0.16 * mult;
+    G.deathReason = "严重脱水";
+  } else if (G.thirst <= 28) {
+    G.buffs.thirst = { expireMs: 0 };
+    G.san -= minutes * 0.04;
+  }
+
+  // Timed buffs ticking & expiration
+  for (const bid in G.buffs) {
+    const b = G.buffs[bid];
+    if (bid === "bleed") { G.hp -= minutes * 0.12; G.deathReason = "失血过多"; }
+    if (bid === "venom") { G.hp -= minutes * 0.14; G.deathReason = "毒素发作"; }
+    if (bid === "illness") { G.hp -= minutes * 0.05; G.deathReason = "废土恶疾"; }
+    if (b.expireMs && G.timeMs >= b.expireMs) {
+      delete G.buffs[bid];
+      if (BUFF_META[bid]) addLog("sys", `状态【${BUFF_META[bid].name}】已消退。`);
+    }
+  }
+
+  // Radiation mutations when rad > 60
+  if (G.rad >= 65 && Math.random() < (minutes / 360) * 0.35) {
+    const goodChance = clamp(0.28 + getStat("luck") * 0.05, 0.25, 0.72);
+    if (Math.random() < goodChance) {
+      const m = Math.random() < 0.5 ? "stonelike" : "hulk";
+      if (!G.buffs[m]) {
+        G.buffs[m] = { expireMs: G.timeMs + 48 * 3600000 };
+        addLog("warn", `辐射诱发了罕见变异！获得【${BUFF_META[m].name}】。`);
+      }
+    } else if (!G.buffs.anaemia) {
+      G.buffs.anaemia = { expireMs: G.timeMs + 36 * 3600000 };
+      addLog("warn", `高剂量辐射导致身体恶化：【辐射贫血】！请尽快服用辐尔康。`);
+    }
+  }
+
+  // Weather transitions
+  if (G.timeMs >= G.weather.changeMs) {
+    if (G.weather.type === "clear") {
+      const next = Math.random() < 0.55 ? "sandstorm" : "rad_rain";
+      const durH = 8 + Math.floor(Math.random() * 10);
+      G.weather = { type: next, changeMs: G.timeMs + durH * 3600000 };
+      SFX.warn();
+      addLog("warn", `⚠ 废土天灾降临：【${next === "sandstorm" ? "沙尘暴" : "辐射雨"}】预计持续 ${durH} 小时！`);
+    } else {
+      const clearH = 30 + Math.floor(Math.random() * 36);
+      addLog("sys", `天气放晴，【${G.weather.type === "sandstorm" ? "沙尘暴" : "辐射雨"}】已经散去。`);
+      G.weather = { type: "clear", changeMs: G.timeMs + clearH * 3600000 };
+    }
+  }
+
+  // Well regeneration
+  if (G.facilities.well > 0) {
+    const hrs = (G.timeMs - G.lastWellMs) / 3600000;
+    if (hrs >= 4) {
+      const add = Math.floor(hrs / 4);
+      G.wellWater = Math.min(20, G.wellWater + add);
+      G.lastWellMs += add * 4 * 3600000;
+    }
+  }
+
+  // Caravan rotation
+  if (G.timeMs >= G.caravan.expireMs) {
+    refreshCaravanStock();
+    addLog("explore", `旅行商队在坐标 (${pad2(G.caravan.x)},${pad2(G.caravan.y)}) 附近扎营了。`);
+  }
+
+  // Periodic map resource refresh (gentle)
+  if (Math.random() < minutes / 320) {
+    for (let y = 0; y < MAP_H; y++) {
+      for (let x = 0; x < MAP_W; x++) {
+        const t = G.grid[y][x];
+        t.resources.forEach(r => { if (r.val < r.max && Math.random() < 0.18) r.val++; });
+        if (t.trashLeft < 4 && Math.random() < 0.08) t.trashLeft++;
+      }
+    }
+  }
+
+  // Day 7 achievement
+  if (formatClock(G.timeMs).day >= 7) unlockAchievement("day_7");
+
+  recalcLimits();
+  if (G.hp <= 0 || G.rad >= 450) {
+    if (G.rad >= 450) G.deathReason = "致命核辐射";
+    triggerDeath();
+  }
+}
+
+function triggerDeath() {
+  G.dead = true;
+  stopAutoWalk();
+  if (realtimeTimer) { clearInterval(realtimeTimer); realtimeTimer = null; }
+  SFX.warn();
+  const days = Math.max(0, formatClock(G.timeMs).day - 1);
+  addLog("combat", `☠ 生命信号中断。死因：${G.deathReason || "重伤不治"}（存活 ${days} 天）`);
+  openModal("生命信号终止 // SIGNAL LOST", `
+    <div class="lore-box" style="border-color:var(--danger);color:var(--danger);">
+      <b>☠ 你倒在了废土的尘埃中</b><br><br>
+      死因：${G.deathReason || "重伤不治"}<br>
+      存活天数：第 ${formatClock(G.timeMs).day} 日<br>
+      击杀变异体：${G.flags.kills} | 拾荒次数：${G.flags.scavenges} | 科技等级：${G.tech}<br>
+      获得成就：${G.achievements.length} / ${ACHIEVEMENTS.length}
+    </div>
+    <p style="color:var(--phosphor-mid);">你可以读取之前的本地存档，或重新创建幸存者再次挑战废土。</p>
+  `, [
+    { label: "读取本地存档", cls: "cyan", onClick: () => { closeModal(); loadFromLocal(); } },
+    { label: "重新开始", cls: "primary", onClick: () => { closeModal(); showBootModal(); } }
+  ]);
+  renderAll();
+}
+
+/* =========================================================================
+   6. GRID MOVEMENT, PATHFINDING & MAP INTERACTIONS
+   ========================================================================= */
+function pad2(n) { return String(n).padStart(2, "0"); }
+
+function stopAutoWalk() {
+  if (walkTimer) { clearTimeout(walkTimer); walkTimer = null; }
+}
+
+function moveStep(dx, dy) {
+  if (G.dead || G.combat) return false;
+  const nx = G.x + dx;
+  const ny = G.y + dy;
+  if (nx < 0 || nx >= MAP_W || ny < 0 || ny >= MAP_H) return false;
+
+  const target = G.grid[ny][nx];
+  const biome = BIOMES[target.biome];
+  const shoe = G.equip.foot ? ITEMS[G.equip.foot] : null;
+  const speedMult = shoe?.moveBonus ? (1 - shoe.moveBonus) : 1;
+  const moveMin = Math.max(8, Math.round(biome.moveMin * speedMult));
+  const energyCost = Math.max(1.5, moveMin * 0.14);
+
+  if (G.energy < 2) {
+    SFX.warn();
+    addLog("warn", "精力透支！请先在原地短休或返回庇护所睡觉。");
+    return false;
+  }
+
+  const wasUnexplored = target.fog === 0;
+  G.x = nx;
+  G.y = ny;
+  G.energy = Math.max(0, G.energy - energyCost);
+  SFX.step();
+  advanceTime(moveMin, "normal");
+  if (G.dead) return false;
+
+  updateFogOfWar();
+  if (nx !== HOME_X || ny !== HOME_Y) unlockAchievement("first_step");
+
+  const lmNote = target.landmark ? ` — 发现地标【${target.landmark.name}】` : "";
+  addLog("explore", `移动至 (${pad2(nx)},${pad2(ny)}) ${biome.name}${wasUnexplored ? " [迷雾已揭开]" : ""}${lmNote}。`);
+
+  // Auto-save whenever returning home
+  if (nx === HOME_X && ny === HOME_Y) {
+    saveToLocal(true);
+    addLog("sys", "已回到地洞庇护所，进度已自动保存。");
+  }
+
+  // Random ambush chance in dangerous zones (never at home/village/station)
+  const ambushBase = biome.danger * 0.055;
+  const ambushChance = G.beginner ? ambushBase * 0.65 : ambushBase;
+  if (target.enemies.length > 0 && Math.random() < ambushChance) {
+    const enemyId = target.enemies[Math.floor(Math.random() * target.enemies.length)];
+    addLog("combat", `⚠ 在${biome.name}遭遇了游荡的【${CREEPS[enemyId].name}】！`);
+    stopAutoWalk();
+    startCombat(enemyId);
+    renderAll();
+    return false;
+  }
+
+  // Rare random discovery when stepping into fog for first time
+  if (wasUnexplored && !target.landmark && Math.random() < 0.24 + getStat("luck") * 0.02) {
+    const finds = [
+      { id: "water", q: 2 }, { id: "metal", q: 3 }, { id: "part", q: 2 },
+      { id: "cloth", q: 3 }, { id: "cap", q: 6 }, { id: "herb", q: 2 }, { id: "cola", q: 1 }
+    ];
+    const f = finds[Math.floor(Math.random() * finds.length)];
+    if (addItem(f.id, f.q)) {
+      addLog("explore", `敏锐的探索让你在路边捡到了 ${ITEMS[f.id].name} ×${f.q}！`);
+    }
+  }
+
+  renderAll();
+  return true;
+}
+
+function findPathTo(tx, ty) {
+  if (tx === G.x && ty === G.y) return [];
+  const q = [[G.x, G.y]];
+  const prev = new Map();
+  const key = (x, y) => `${x},${y}`;
+  prev.set(key(G.x, G.y), null);
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  while (q.length) {
+    const [cx, cy] = q.shift();
+    if (cx === tx && cy === ty) break;
+    for (const [dx, dy] of dirs) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || nx >= MAP_W || ny < 0 || ny >= MAP_H) continue;
+      const k = key(nx, ny);
+      if (prev.has(k)) continue;
+      // Allow walking through explored tiles (or destination itself if adjacent)
+      if (G.grid[ny][nx].fog > 0 || (nx === tx && ny === ty && Math.abs(tx - G.x) + Math.abs(ty - G.y) === 1)) {
+        prev.set(k, [cx, cy]);
+        q.push([nx, ny]);
+      }
+    }
+  }
+  if (!prev.has(key(tx, ty))) return null;
+  const path = [];
+  let cur = [tx, ty];
+  while (cur && !(cur[0] === G.x && cur[1] === G.y)) {
+    path.unshift(cur);
+    cur = prev.get(key(cur[0], cur[1]));
+  }
+  return path;
+}
+
+function handleCellClick(tx, ty) {
+  if (G.dead || G.combat) return;
+  stopAutoWalk();
+  if (tx === G.x && ty === G.y) {
+    activeDeckTab = "area";
+    renderDeck();
+    return;
+  }
+  const manhattan = Math.abs(tx - G.x) + Math.abs(ty - G.y);
+  if (manhattan === 1) {
+    moveStep(tx - G.x, ty - G.y);
+    return;
+  }
+  if (G.grid[ty][tx].fog === 0) {
+    SFX.warn();
+    addLog("sys", "该坐标仍被战争迷雾笼罩，请先向邻近格推进或使用雷达扫描。");
+    return;
+  }
+  const path = findPathTo(tx, ty);
+  if (!path || !path.length) {
+    addLog("warn", "无法规划到达该坐标的已探索路径。");
+    return;
+  }
+  const walkNext = () => {
+    if (!path.length || G.dead || G.combat) { walkTimer = null; return; }
+    const [nx, ny] = path.shift();
+    const ok = moveStep(nx - G.x, ny - G.y);
+    if (ok && path.length) {
+      walkTimer = setTimeout(walkNext, 130);
+    } else {
+      walkTimer = null;
+    }
+  };
+  walkNext();
+}
+
+function radarScan() {
+  if (G.dead || G.combat) return;
+  if (G.energy < 6) {
+    SFX.warn();
+    addLog("warn", "精力不足(需要6点)，无法启动雷达扫描。");
+    return;
+  }
+  G.energy -= 6;
+  G.flags.scans++;
+  const bonus = 1.6 + (G.facilities.radar ? 1.5 : 0);
+  SFX.scan();
+  advanceTime(15, "normal");
+  if (G.dead) return;
+  updateFogOfWar(bonus);
+
+  // Highlight scanned cells visually
+  addLog("explore", `启动终端雷达脉冲扫描，临时探测半径扩展至 ${getVisionRadius(bonus).toFixed(1)} 格！`);
+  // Reveal any landmarks inside range
+  const r = getVisionRadius(bonus);
+  const found = [];
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      const t = G.grid[y][x];
+      if (Math.hypot(x - G.x, y - G.y) <= r && t.landmark && !(x === HOME_X && y === HOME_Y)) {
+        found.push(`${t.landmark.name}(${pad2(x)},${pad2(y)})`);
+      }
+    }
+  }
+  if (found.length) addLog("story", `雷达锁定附近信号源：${found.join("、")}`);
+  renderAll();
+  // Trigger ping CSS animation
+  document.querySelectorAll(".map-cell.fog-2").forEach(el => {
+    el.classList.add("scan-ping");
+    setTimeout(() => el.classList.remove("scan-ping"), 720);
+  });
+}
+
+/* =========================================================================
+   7. AREA ACTIONS: GATHER, SCAVENGE, HUNT, REST, SHELTER & FARM
+   ========================================================================= */
+function gatherResource(resIdx) {
+  if (G.dead || G.combat) return;
+  const tile = G.grid[G.y][G.x];
+  const res = tile.resources[resIdx];
+  if (!res || res.val <= 0) return;
+  if (res.reqTool && !G.bag[res.reqTool]) {
+    SFX.warn();
+    addLog("warn", `采集【${res.name}】需要携带工具：【${ITEMS[res.reqTool].name}】。`);
+    return;
+  }
+  if (G.energy < res.energy) {
+    SFX.warn();
+    addLog("warn", `精力不足(需 ${res.energy})，请先休息。`);
+    return;
+  }
+  G.energy -= res.energy;
+  res.val--;
+  SFX.click();
+  advanceTime(20, "work");
+  if (G.dead) return;
+  const got = [];
+  for (const id in res.get) {
+    const qty = res.get[id];
+    if (addItem(id, qty)) got.push(`${ITEMS[id].name}×${qty}`);
+  }
+  addLog("explore", `在${res.name}采集完成，获得：${got.join("、") || "无(空间不足)"}。`);
+  renderAll();
+}
+
+function scavengeTile() {
+  if (G.dead || G.combat) return;
+  const tile = G.grid[G.y][G.x];
+  if (tile.trashLeft <= 0) {
+    addLog("sys", "这片区域的废品已经被搜刮一空，过段时间可能会有新杂物。");
+    return;
+  }
+  if (G.energy < 6) {
+    SFX.warn();
+    addLog("warn", "精力不足(需6点)，无法拾荒。");
+    return;
+  }
+  G.energy -= 6;
+  tile.trashLeft--;
+  G.flags.scavenges++;
+  SFX.click();
+  advanceTime(25, "work");
+  if (G.dead) return;
+
+  const pools = {
+    moor:    [["wood",2,4], ["hay",2,4], ["stone",2,4], ["flower",1,3], ["herb",1,2]],
+    cave:    [["stone",3,5], ["metal",1,3], ["bone",2,4], ["ore",2,3]],
+    ruins:   [["metal",2,4], ["part",1,3], ["cloth",2,4], ["seed",2,4], ["patato",1,2], ["elecWaste",1,2], ["cap",3,8]],
+    forest:  [["wood",2,4], ["herb",1,3], ["thorn",1,3], ["flower",1,3], ["fur",1,2]],
+    village: [["seed",2,4], ["cloth",2,3], ["leather",1,2], ["patato",1,2]],
+    robber:  [["dryMeat",1,3], ["cola",1,2], ["bullet",3,6], ["cap",6,15], ["leather",2,3]],
+    desert:  [["bone",2,4], ["cactus",1,3], ["hippophae",2,3], ["metal",1,3]],
+    vault7:  [["elecWaste",2,5], ["battery",1,3], ["cure",1,2], ["radClear",1,1], ["mentote",1,1], ["chip",1,1]],
+    station: [["stone",2,5], ["metal",2,4], ["part",1,3], ["dryMeat",1,2]],
+    lab_c2:  [["alloy",2,5], ["chip",1,2], ["battery",2,4], ["dope",1,2], ["cure",1,2], ["uranium",1,2]]
+  };
+  const pool = pools[tile.biome] || pools.moor;
+  const rolls = 1 + (Math.random() < 0.35 + getStat("luck") * 0.04 ? 1 : 0);
+  const got = [];
+  for (let i = 0; i < rolls; i++) {
+    const p = pool[Math.floor(Math.random() * pool.length)];
+    const qty = p[1] + Math.floor(Math.random() * (p[2] - p[1] + 1));
+    if (addItem(p[0], qty)) got.push(`${ITEMS[p[0]].name}×${qty}`);
+  }
+  addLog("explore", `翻找废墟杂物，收获：${got.join("、") || "空无一物"}。`);
+  renderAll();
+}
+
+function huntInTile() {
+  if (G.dead || G.combat) return;
+  const tile = G.grid[G.y][G.x];
+  if (!tile.enemies.length) {
+    addLog("sys", "此区域很安全，没有发现敌对目标。");
+    return;
+  }
+  if (G.energy < 4) {
+    SFX.warn();
+    addLog("warn", "精力太低，贸然搜寻敌人十分危险！");
+    return;
+  }
+  G.energy -= 4;
+  advanceTime(15, "normal");
+  if (G.dead) return;
+  const enemyId = tile.enemies[Math.floor(Math.random() * tile.enemies.length)];
+  addLog("combat", `主动搜寻发现了【${CREEPS[enemyId].name}】，战斗开始！`);
+  startCombat(enemyId);
+  renderAll();
+}
+
+function restAction(hours = 2) {
+  if (G.dead || G.combat) return;
+  const atHome = G.x === HOME_X && G.y === HOME_Y;
+  const mins = hours * 60;
+  let engGain = atHome ? [12, 18, 26, 36][G.facilities.bed] * hours : 7 * hours;
+  let sanGain = atHome ? [2, 3, 5, 8][G.facilities.bed] * hours : 1 * hours;
+  let hpGain = atHome ? [0, 2, 6, 12][G.facilities.bed] * hours : 0;
+  let radLoss = (atHome && G.facilities.bed >= 3) ? 4 * hours : 0;
+
+  G.energy = Math.min(100, G.energy + engGain);
+  G.san = Math.min(100, G.san + sanGain);
+  G.hp = Math.min(G.hpMax, G.hp + hpGain);
+  if (radLoss) G.rad = Math.max(0, G.rad - radLoss);
+
+  SFX.good();
+  advanceTime(mins, "sleep");
+  if (G.dead) return;
+  addLog("sys", `${atHome ? "在庇护所" : "在野外扎营"}休息了 ${hours} 小时（精力+${Math.round(engGain)} 理智+${Math.round(sanGain)}${hpGain ? ` 生命+${hpGain}` : ""}）。`);
+  if (atHome) saveToLocal(true);
+  renderAll();
+}
+
+function researchComputer() {
+  if (G.facilities.computer < 1) return;
+  if (G.energy < 14) { SFX.warn(); addLog("warn", "精力不足(需14点)，大脑无法集中研究。"); return; }
+  G.energy -= 14;
+  const gain = 4 + Math.floor(getStat("perception") * 0.5);
+  G.tech += gain;
+  SFX.good();
+  advanceTime(60, "work");
+  if (G.dead) return;
+  addLog("craft", `在旧电脑数据库中研习战前资料 1 小时，技术 +${gain}（当前技术: ${G.tech}）！`);
+  renderAll();
+}
+
+function collectWellWater() {
+  if (G.wellWater <= 0) { addLog("sys", "水井正在缓慢渗水，请稍后再来。"); return; }
+  const type = G.weather.type === "rad_rain" ? "dirtyWater" : (G.facilities.filter >= 2 ? "cleanWater" : "water");
+  const space = G.kettleCap - totalLiquidInBag();
+  if (space <= 0) { SFX.warn(); addLog("warn", "水壶已满，无法打水！"); return; }
+  const take = Math.min(G.wellWater, space);
+  G.wellWater -= take;
+  addItem(type, take);
+  SFX.click();
+  addLog("explore", `从水井提取了 ${ITEMS[type].name} ×${take}。`);
+  renderAll();
+}
+
+function plantCrop(cropId) {
+  if (G.facilities.farm < 1) return;
+  if (G.farmPlots.length >= 3) { addLog("warn", "农田3块耕地已全部种满。"); return; }
+  if (!removeItem(cropId, 1)) { addLog("warn", `背包里没有【${ITEMS[cropId].name}】。`); return; }
+  G.farmPlots.push({ crop: cropId, readyMs: G.timeMs + 18 * 3600000 });
+  SFX.click();
+  addLog("craft", `在庇护所农田种下了【${ITEMS[cropId].name}】，约 18 小时后成熟。`);
+  renderAll();
+}
+
+function harvestCrop(idx) {
+  const plot = G.farmPlots[idx];
+  if (!plot || G.timeMs < plot.readyMs) return;
+  G.farmPlots.splice(idx, 1);
+  let out = {};
+  if (plot.crop === "seed") out = { greens: 3, hippophae: 3, herb: 2 };
+  else if (plot.crop === "patato") out = { patato: 5 };
+  else if (plot.crop === "peanut") out = { peanut: 6 };
+  else if (plot.crop === "cactus") out = { cactus: 5 };
+  const got = [];
+  for (const id in out) if (addItem(id, out[id])) got.push(`${ITEMS[id].name}×${out[id]}`);
+  SFX.good();
+  addLog("explore", `收获农田作物：${got.join("、")}！`);
+  renderAll();
+}
+
+/* =========================================================================
+   8. CRAFTING, EQUIPMENT, ITEMS & STORAGE
+   ========================================================================= */
+function craftRecipe(recId) {
+  const rec = RECIPES.find(r => r.id === recId);
+  if (!rec) return;
+  const atHome = G.x === HOME_X && G.y === HOME_Y;
+  if (rec.cat !== "hand" && !atHome) {
+    SFX.warn();
+    addLog("warn", "必须在【地洞庇护所】才能使用设施进行建造或制造。");
+    return;
+  }
+  if (rec.needFac && (G.facilities[rec.needFac] || 0) < (rec.minLvl || 1)) {
+    SFX.warn();
+    addLog("warn", "尚未解锁对应设施或设施等级不足。");
+    return;
+  }
+  if (rec.tech && G.tech < rec.tech) {
+    SFX.warn();
+    addLog("warn", `技术不足（需要 ${rec.tech}，当前 ${G.tech}）。`);
+    return;
+  }
+  if (rec.facility && G.facilities[rec.facility] >= rec.level) {
+    addLog("sys", "该设施已建成。");
+    return;
+  }
+  const energyCost = Math.max(2, Math.round(rec.costMin * 0.12));
+  if (G.energy < energyCost) {
+    SFX.warn();
+    addLog("warn", `精力不足(需 ${energyCost})，请先休息。`);
+    return;
+  }
+  if (!consumeMaterials(rec.req, atHome)) {
+    SFX.warn();
+    addLog("warn", "材料不足，无法制造。");
+    return;
+  }
+  G.energy -= energyCost;
+  advanceTime(rec.costMin, "work");
+  if (G.dead) return;
+
+  if (rec.facility) {
+    G.facilities[rec.facility] = rec.level;
+    if (rec.facility === "kettle") G.kettleCap = rec.level === 1 ? 20 : 45;
+    if (rec.facility === "bag") G.bagCap = rec.level === 1 ? 18 : 26;
+    if (rec.facility === "well") G.wellWater = 5;
+    SFX.good();
+    addLog("craft", `★ 庇护所建成【${rec.name}】！${rec.desc}`);
+    const builtCount = Object.values(G.facilities).filter(v => v > 0).length;
+    if (G.facilities.workbench > 0 && builtCount >= 4) unlockAchievement("home_maker");
+  } else if (rec.out) {
+    const made = [];
+    for (const id in rec.out) {
+      if (addItem(id, rec.out[id])) made.push(`${ITEMS[id].name}×${rec.out[id]}`);
+    }
+    SFX.good();
+    addLog("craft", `制造成功：${made.join("、")}。`);
+  }
+  renderAll();
+}
+
+function useItem(id) {
+  const it = ITEMS[id];
+  if (!it || !G.bag[id]) return;
+
+  if (id === "log_vault7") {
+    openModal("7号避难所监管日志", `
+      <div class="lore-box">
+        ……检测到反应堆核心泄露，故障无法排除，发出最高警报。<br>
+        人员未在规定时间内完成撤离，气密通道封锁进程受阻。<br>
+        ……向周边发出求救信号，确认在东南方【月台镇】坐标被接收，对方未给予回应……<br>
+        ……收到以监督员权限执行的强制封锁指令，室内剩余人数：196。<br>
+        封锁完成。
+      </div>
+    `);
+    return;
+  }
+
+  if (it.effect) {
+    if (it.effect.life) G.hp = Math.min(G.hpMax, G.hp + it.effect.life);
+    if (it.effect.hunger) G.hunger = clamp(G.hunger + it.effect.hunger, 0, 100);
+    if (it.effect.thirst) G.thirst = clamp(G.thirst + it.effect.thirst, 0, 100);
+    if (it.effect.energy) G.energy = clamp(G.energy + it.effect.energy, 0, 100);
+    if (it.effect.san) G.san = clamp(G.san + it.effect.san, -50, 100);
+    if (it.effect.radiation) G.rad = Math.max(0, G.rad + it.effect.radiation);
+    if (it.effect.tech) {
+      G.tech += it.effect.tech;
+      addLog("story", `阅读【${it.name}】，技术提升了 +${it.effect.tech}（当前: ${G.tech}）！`);
+    }
+  }
+  if (it.clearBuff && G.buffs[it.clearBuff]) {
+    delete G.buffs[it.clearBuff];
+    addLog("sys", `【${it.name}】解除了【${BUFF_META[it.clearBuff]?.name || it.clearBuff}】状态。`);
+  }
+  if (it.buffUse && Math.random() * 100 < (it.buffRate || 100)) {
+    const durH = it.buffUse === "invisible" ? 1 : (it.buffUse === "dope" ? 2 : 4);
+    G.buffs[it.buffUse] = { expireMs: G.timeMs + durH * 3600000 };
+    if (BUFF_META[it.buffUse]) addLog("sys", `获得状态：【${BUFF_META[it.buffUse].name}】。`);
+  }
+  if (it.giveOnUse) {
+    for (const gid in it.giveOnUse) addItem(gid, it.giveOnUse[gid]);
+  }
+  if (!it.eternal) removeItem(id, 1);
+
+  SFX.click();
+  recalcLimits();
+  addLog("sys", `使用了【${it.name}】。`);
+  if (G.combat) {
+    G.combat.log.unshift(`你使用了【${it.name}】。`);
+  }
+  renderAll();
+}
+
+function equipItem(id) {
+  const it = ITEMS[id];
+  if (!it || !G.bag[id]) return;
+  const slot = it.weapon ? "weapon" : it.type;
+  if (!["weapon", "ammo", "head", "body", "foot"].includes(slot)) return;
+
+  if (G.equip[slot] === id) {
+    G.equip[slot] = "";
+    SFX.click();
+    addLog("sys", `卸下了【${it.name}】。`);
+    recalcLimits();
+    renderAll();
+    return;
+  }
+  if (it.require) {
+    for (const k in it.require) {
+      if (getStat(k) < it.require[k]) {
+        SFX.warn();
+        addLog("warn", `装备【${it.name}】需要 ${SPECIAL_META[k].name} ≥ ${it.require[k]}。`);
+        return;
+      }
+    }
+  }
+  G.equip[slot] = id;
+  // Auto-equip compatible ammo if weapon needs ammo
+  if (slot === "weapon" && it.ammo && (!G.equip.ammo || !it.ammo.includes(G.equip.ammo))) {
+    const avail = it.ammo.find(a => G.bag[a] > 0);
+    if (avail) G.equip.ammo = avail;
+  }
+  SFX.good();
+  addLog("sys", `装备了【${it.name}】。`);
+  recalcLimits();
+  updateFogOfWar();
+  renderAll();
+}
+
+function moveItemToBox(id, toBox = true) {
+  if (G.x !== HOME_X || G.y !== HOME_Y || G.facilities.box < 1) return;
+  if (toBox) {
+    if (!G.bag[id]) return;
+    const qty = G.bag[id];
+    removeItem(id, qty);
+    G.box[id] = (G.box[id] || 0) + qty;
+    addLog("sys", `将【${ITEMS[id].name}】×${qty} 存入庇护所储物箱。`);
+  } else {
+    if (!G.box[id]) return;
+    const qty = G.box[id];
+    if (addItem(id, qty)) {
+      delete G.box[id];
+      addLog("sys", `从储物箱取出了【${ITEMS[id].name}】×${qty}。`);
+    }
+  }
+  SFX.click();
+  renderAll();
+}
+
+/* =========================================================================
+   9. TACTICAL DISTANCE-BASED COMBAT ENGINE (Faithful to TinyWaste)
+   ========================================================================= */
+function startCombat(enemyId, onVictory = null) {
+  const tpl = CREEPS[enemyId];
+  if (!tpl) return;
+  const per = getStat("perception");
+  let startDist = Math.min(10, Math.max(3, 3 + Math.floor(per / 2) + (G.bag.radar_1 ? 2 : 0)));
+  if (formatClock(G.timeMs).isNight && !G.bag.nightVision) startDist = Math.max(2, startDist - 2);
+
+  G.combat = {
+    enemyId,
+    name: tpl.name,
+    hp: tpl.hp,
+    hpMax: tpl.hp,
+    atk: tpl.atk,
+    def: tpl.def,
+    range: tpl.range,
+    speed: tpl.speed,
+    dodge: tpl.dodge,
+    hit: tpl.hit,
+    dis: startDist,
+    enemyStun: 0,
+    enemyVenom: 0,
+    defending: false,
+    onVictoryTag: onVictory,
+    log: [`遭遇了【${tpl.name}】！初始距离 ${startDist} 米。`]
+  };
+  activeDeckTab = "area";
+  SFX.warn();
+}
+
+function combatAction(act) {
+  const c = G.combat;
+  if (!c || G.dead) return;
+  const ps = getCombatStats();
+  c.defending = false;
+
+  if (act === "forward") {
+    const prev = c.dis;
+    c.dis = Math.max(1, c.dis - ps.step);
+    SFX.step();
+    c.log.unshift(`你向前突进，距离缩短为 ${c.dis}m（原 ${prev}m）。`);
+  } else if (act === "backward") {
+    c.dis = Math.min(12, c.dis + ps.step);
+    SFX.step();
+    c.log.unshift(`你向后拉开身位，距离变为 ${c.dis}m。`);
+  } else if (act === "defend") {
+    c.defending = true;
+    G.energy = Math.min(100, G.energy + 4);
+    SFX.click();
+    c.log.unshift("你摆出防御架势（减伤50%，恢复4精力）。");
+  } else if (act === "escape") {
+    const chance = ps.escape + (c.dis >= 5 ? 18 : 0);
+    if (Math.random() * 100 < chance) {
+      SFX.good();
+      addLog("combat", `成功从【${c.name}】面前脱身！`);
+      G.combat = null;
+      advanceTime(10, "normal");
+      renderAll();
+      return;
+    } else {
+      SFX.warn();
+      c.log.unshift("逃跑失败！被敌人堵住了退路。");
+    }
+  } else if (act === "attack" || act === "skill") {
+    const isSkill = act === "skill";
+    if (c.dis > ps.range) {
+      SFX.warn();
+      c.log.unshift(`目标超出射程（当前距离 ${c.dis}m > 射程 ${ps.range}m），请先【前进】！`);
+      renderDeck();
+      return;
+    }
+    const w = ps.weapon;
+    let ammoItem = null;
+    if (w.ammo) {
+      const ammoId = G.equip.ammo && w.ammo.includes(G.equip.ammo) && G.bag[G.equip.ammo] > 0
+        ? G.equip.ammo
+        : w.ammo.find(a => G.bag[a] > 0);
+      if (!ammoId) {
+        SFX.warn();
+        c.log.unshift(`【${w.name}】弹药耗尽！请切换近战武器或补充弹药。`);
+        renderDeck();
+        return;
+      }
+      G.equip.ammo = ammoId;
+      ammoItem = ITEMS[ammoId];
+      removeItem(ammoId, 1);
+    }
+    const eCost = isSkill ? (w.skill?.cost || 14) : (w.cost || 2);
+    if (G.energy < eCost) {
+      SFX.warn();
+      c.log.unshift(`精力不足(需 ${eCost})，请防御喘息或使用道具！`);
+      renderDeck();
+      return;
+    }
+    G.energy -= eCost;
+
+    // Hit & damage calculation
+    const hitChance = clamp(ps.hit - c.dodge, 20, 99);
+    if (!isSkill && Math.random() * 100 > hitChance) {
+      SFX.step();
+      c.log.unshift(`你的攻击被【${c.name}】闪避了！`);
+    } else {
+      let effDef = c.def;
+      if (ammoItem?.armorPierce) {
+        c.def = Math.max(0, c.def - Math.round(ammoItem.armorPierce * 0.4));
+        effDef = Math.max(0, effDef - ammoItem.armorPierce);
+      }
+      let mult = 1.0;
+      let forceCrit = false;
+      if (isSkill) {
+        if (ps.weaponId === "hammer_2") { mult = 1.6; c.enemyStun = 1; }
+        else if (ps.weaponId === "laser_2") { mult = 2.0; }
+        else if (ps.weaponId === "gaussRifle") { mult = 2.2; effDef = 0; forceCrit = true; }
+      }
+      const isCrit = forceCrit || (Math.random() * 100 < ps.crit);
+      const raw = Math.max(2, ps.atk * mult - effDef * 0.72);
+      const dmg = Math.max(2, Math.round(raw * (isCrit ? 1.65 : 1.0) * (0.9 + Math.random() * 0.2)));
+      c.hp = Math.max(0, c.hp - dmg);
+      if (isCrit) SFX.crit(); else SFX.hit();
+      const label = isSkill ? `释放【${w.skill.name}】` : `使用【${w.name}】进攻`;
+      c.log.unshift(`${label}命中，造成 ${dmg} 点伤害${isCrit ? "（暴击!）" : ""}${c.enemyStun && isSkill ? " [击晕]" : ""}！`);
+
+      // Weapon/ammo poison
+      const poisonSrc = (w.buffUse === "venom_e" ? w : null) || (ammoItem?.buffUse === "venom_e" ? ammoItem : null);
+      if (poisonSrc && Math.random() * 100 < poisonSrc.buffRate) {
+        c.enemyVenom = 3;
+        c.log.unshift(`【${c.name}】陷入剧毒状态！`);
+      }
+    }
+  }
+
+  // Check enemy defeat
+  if (c.hp <= 0) {
+    finishCombatVictory();
+    return;
+  }
+
+  // Enemy venom DoT
+  if (c.enemyVenom > 0) {
+    c.enemyVenom--;
+    const vdmg = Math.max(6, Math.round(c.hpMax * 0.06));
+    c.hp = Math.max(0, c.hp - vdmg);
+    c.log.unshift(`剧毒侵蚀【${c.name}】，造成 ${vdmg} 点伤害。`);
+    if (c.hp <= 0) { finishCombatVictory(); return; }
+  }
+
+  // Enemy turn
+  const tpl = CREEPS[c.enemyId];
+  if (c.enemyStun > 0) {
+    c.enemyStun--;
+    c.log.unshift(`【${c.name}】处于眩晕状态，本回合无法行动！`);
+  } else {
+    if (tpl.regen && c.hp < c.hpMax && Math.random() < 0.35) {
+      const heal = Math.round(c.hpMax * 0.08);
+      c.hp = Math.min(c.hpMax, c.hp + heal);
+      c.log.unshift(`【${c.name}】伤口蠕动愈合，恢复 ${heal} 生命！`);
+    }
+    if (c.dis > c.range) {
+      const step = (tpl.dash && Math.random() * 100 < tpl.dash) ? 3 : 2;
+      c.dis = Math.max(1, c.dis - step);
+      c.log.unshift(`【${c.name}】向你${step > 2 ? "猛扑冲锋" : "逼近"}，距离缩短至 ${c.dis}m！`);
+    } else {
+      const eHit = clamp(c.hit - ps.dodge, 15, 98);
+      if (Math.random() * 100 > eHit) {
+        c.log.unshift(`你灵巧地闪避了【${c.name}】的攻击！`);
+      } else {
+        let dmg = Math.max(2, Math.round((c.atk - ps.def * 0.72) * (0.88 + Math.random() * 0.24)));
+        if (c.defending) dmg = Math.max(1, Math.round(dmg * 0.5));
+        G.hp = Math.max(0, G.hp - dmg);
+        G.deathReason = `死于【${c.name}】之手`;
+        SFX.hit();
+        c.log.unshift(`【${c.name}】击中了你，造成 ${dmg} 点伤害！`);
+        if (tpl.radHit && !hasRadImmune()) { G.rad += tpl.radHit; c.log.unshift(`受到放射性侵袭，辐射 +${tpl.radHit}！`); }
+        if (tpl.sanHit) { G.san = Math.max(-50, G.san - tpl.sanHit); }
+        if (tpl.buff && Math.random() * 100 < tpl.buff.rate) {
+          G.buffs[tpl.buff.id] = { expireMs: G.timeMs + 4 * 3600000 };
+          c.log.unshift(`⚠ 你陷入了【${BUFF_META[tpl.buff.id].name}】状态！`);
+        }
+      }
+    }
+  }
+
+  recalcLimits();
+  if (G.hp <= 0) {
+    G.combat = null;
+    triggerDeath();
+    return;
+  }
+  renderAll();
+}
+
+function finishCombatVictory() {
+  const c = G.combat;
+  const tpl = CREEPS[c.enemyId];
+  G.flags.kills++;
+  unlockAchievement("first_blood");
+
+  const drops = [];
+  if (tpl.drop) {
+    for (const id in tpl.drop) {
+      const [lo, hi] = tpl.drop[id];
+      const q = lo + Math.floor(Math.random() * (hi - lo + 1));
+      if (addItem(id, q)) drops.push(`${ITEMS[id].name}×${q}`);
+    }
+  }
+  if (tpl.rare) {
+    const luckBonus = (getStat("luck") - 4) * 4;
+    for (const id in tpl.rare) {
+      const [lo, hi, rate] = tpl.rare[id];
+      if (Math.random() * 100 < rate + luckBonus) {
+        const q = lo + Math.floor(Math.random() * (hi - lo + 1));
+        if (addItem(id, q)) drops.push(`${ITEMS[id].name}×${q}`);
+      }
+    }
+  }
+
+  SFX.good();
+  addLog("combat", `★ 击败了【${c.name}】！战利品：${drops.join("、") || "无"}。`);
+
+  // Quest victory callbacks
+  if (c.onVictoryTag === "snake_1") {
+    G.flags.snakeKilled = true;
+    addLog("story", "山洞巨蛇已被铲除！带回【巨蛇毒牙】交给村庄的矿工吧。");
+  } else if (c.onVictoryTag === "robber_2") {
+    G.flags.robberDefeated = true;
+    addLog("story", "强盗头子伏诛！废土森林恢复了短暂的宁静。");
+  } else if (c.onVictoryTag === "robot_boss") {
+    G.flags.c2Won = true;
+    unlockAchievement("c2_truth");
+    G.combat = null;
+    advanceTime(20, "normal");
+    renderAll();
+    showVictoryModal();
+    return;
+  }
+
+  G.combat = null;
+  advanceTime(12, "normal");
+  renderAll();
+}
+
+/* =========================================================================
+   10. LANDMARK STORY QUESTS & CARAVAN TRADING
+   ========================================================================= */
+function openLandmarkEvent(lmId) {
+  if (G.dead || G.combat) return;
+  SFX.click();
+
+  if (lmId === "cave_shadow") {
+    if (G.flags.caveShadowDone && G.flags.snakeKilled) {
+      openModal("幽暗山洞深处", `<div class="lore-box">山洞深处已经清理干净，留下的只有滴水的回声。</div>`);
+      return;
+    }
+    if (!G.flags.caveShadowDone) {
+      const canSee = hasLightSource() || getStat("perception") >= 6;
+      openModal("山洞深处的阴影", `
+        <div class="lore-box">
+          ${canSee
+            ? "借助照明与敏锐的感知，你在阴影中发现了一具早已风干的旅人遗体。他身旁刻着一行字：<i>“请带回我的遗物……”</i><br>遗体怀里藏着一张泛黄的皮革地图，标记着东方【废墟小镇】与南方【幸存者村庄】的方位。但就在你靠近时，洞穴深处传来嘶嘶的吐信声！"
+            : "山洞深处漆黑一片，似乎躺着什么东西，但你看不清。携带【火把】或拥有【感知≥6】即可探查。"}
+        </div>
+      `, canSee ? [
+        { label: "搜查遗物并惊动巨蛇", cls: "primary", onClick: () => {
+          G.flags.caveShadowDone = true;
+          addItem("dagger_1", 1);
+          addItem("book_1", 1);
+          // Reveal Ruins & Village coordinates on map!
+          G.grid[5][11].fog = Math.max(G.grid[5][11].fog, 1);
+          G.grid[9][9].fog = Math.max(G.grid[9][9].fog, 1);
+          addLog("story", "获得【铁匕首】与【生存手册】！地图上已标记废墟小镇(11,05)与村庄(09,09)的大致坐标。");
+          closeModal();
+          renderAll();
+        }}
+      ] : []);
+      return;
+    }
+    if (!G.flags.snakeKilled) {
+      openModal("山洞巨蛇", `
+        <div class="lore-box">一条变异巨蛇盘踞在矿道尽头，吐着猩红信子盯着你。</div>
+      `, [
+        { label: "拔出武器迎战巨蛇", cls: "danger", onClick: () => { closeModal(); startCombat("snake_1", "snake_1"); renderAll(); } },
+        { label: "布置金属陷阱斩杀 (需技术≥18, 金属×6, 零件×4)", cls: "cyan", onClick: () => {
+          if (G.tech < 18 || !consumeMaterials({ metal: 6, part: 4 })) {
+            SFX.warn(); addLog("warn", "技术或材料不足，无法布置陷阱。"); return;
+          }
+          G.flags.snakeKilled = true;
+          addItem("snakeTeeth", 1); addItem("meat", 10);
+          SFX.good();
+          addLog("story", "你利用精妙的机簧陷阱轻松斩杀了山洞巨蛇，获得【巨蛇毒牙】与生肉×10！");
+          closeModal(); renderAll();
+        }}
+      ]);
+      return;
+    }
+  }
+
+  if (lmId === "ruins_houses") {
+    const btns = [];
+    if (!G.flags.ruinsBookDone) {
+      btns.push({ label: "搜索旧木屋 (获取生存典籍与建材)", cls: "primary", onClick: () => {
+        G.flags.ruinsBookDone = true;
+        addItem("book_cave", 1); addItem("wood", 12); addItem("metal", 6);
+        SFX.good();
+        addLog("story", "在坍塌的木屋地板下挖出了【土里的书】和一批旧建材！");
+        closeModal(); renderAll();
+      }});
+    }
+    if (!G.flags.ruinsFarmerDone) {
+      btns.push({ label: "查看农夫小屋 (获取农具与技术+6)", cls: "cyan", onClick: () => {
+        G.flags.ruinsFarmerDone = true;
+        addItem("hoe", 1); addItem("axe", 1); addItem("patato", 4); addItem("seed", 5);
+        G.tech += 6;
+        SFX.good();
+        addLog("story", "在农夫日记中学到了废土种植法（技术+6），并获得【锄头】【斧头】与土豆种子！");
+        closeModal(); renderAll();
+      }});
+    }
+    openModal("废墟小镇 · 空木屋群", `
+      <div class="lore-box">
+        这曾是一座生机勃勃的小镇，如今只剩倾颓的木屋与杂草。从遗留痕迹看，居民曾仓皇向南撤离（坐标 09,09）。
+        ${G.flags.ruinsBookDone && G.flags.ruinsFarmerDone ? "<br><br>屋内的有价值物品已全部搜刮完毕。" : ""}
+      </div>
+    `, btns);
+    return;
+  }
+
+  if (lmId === "village_hub") {
+    const btns = [];
+    if (G.bag.snakeTeeth > 0) {
+      btns.push({ label: "【矿工】交付巨蛇毒牙 → 换取矿石×20 & 瓶盖×40", cls: "primary", onClick: () => {
+        removeItem("snakeTeeth", 1);
+        addItem("ore", 20); addItem("cap", 40);
+        SFX.good();
+        addLog("story", "矿工们欢呼雀跃，重返山洞工作，并赠予你矿石×20与40瓶盖！");
+        closeModal(); renderAll();
+      }});
+    }
+    if (!G.flags.villageHelped) {
+      btns.push({ label: "【村长】交付强盗徽章 或 15肉干 → 解锁7号避难所坐标", cls: "cyan", onClick: () => {
+        if (G.bag.robberHead > 0) removeItem("robberHead", 1);
+        else if (G.bag.dryMeat >= 15) removeItem("dryMeat", 15);
+        else { SFX.warn(); addLog("warn", "需要西北丛林【强盗头子】的强盗徽章，或交付15份肉干。"); return; }
+        G.flags.villageHelped = true;
+        G.grid[9][14].fog = Math.max(G.grid[9][14].fog, 1);
+        addItem("cap", 60); addItem("radCloth", 1);
+        SFX.good();
+        addLog("story", "村民老人感激涕零，将【防辐射服】赠予你，并在地图东南沙漠(14,09)标出了【7号避难所】坐标！");
+        closeModal(); renderAll();
+      }});
+    }
+    btns.push({ label: "【拾荒者】用 3份肉干 交换 10份电子废料", cls: "", onClick: () => {
+      if (!removeItem("dryMeat", 3)) { SFX.warn(); addLog("warn", "需要肉干 ×3。"); return; }
+      addItem("elecWaste", 10);
+      SFX.click();
+      addLog("explore", "与拾荒者交易：肉干×3 → 电子废料×10。");
+      renderAll();
+    }});
+    btns.push({ label: "【猎人】用 8份水 交换 12份毛皮", cls: "", onClick: () => {
+      if (!removeItem("water", 8)) { SFX.warn(); addLog("warn", "需要水 ×8。"); return; }
+      addItem("fur", 12);
+      SFX.click();
+      addLog("explore", "与猎人交易：水×8 → 毛皮×12。");
+      renderAll();
+    }});
+    openModal("幸存者村庄", `
+      <div class="lore-box">
+        简陋的木栅栏围起一片难得的绿洲。村民们提起西北方丛林(03,03)的强盗咬牙切齿，而村口老人似乎知道东南沙漠深处【7号避难所】的秘密。
+      </div>
+    `, btns);
+    // Reveal robber camp hint
+    G.grid[3][3].fog = Math.max(G.grid[3][3].fog, 1);
+    renderMap();
+    return;
+  }
+
+  if (lmId === "robber_camp") {
+    if (G.flags.robberDefeated) {
+      openModal("强盗据点", `<div class="lore-box">强盗首领已被摆平，营地空空荡荡，只剩风吹过破旗。</div>`);
+      return;
+    }
+    openModal("强盗头子营地", `
+      <div class="lore-box">
+        武装强盗的首领扛着步枪冷冷地打量着你：“又一只送上门的肥羊？把值钱的东西交出来！”
+      </div>
+    `, [
+      { label: "正面开战！击败强盗头子", cls: "danger", onClick: () => { closeModal(); startCombat("robber_2", "robber_2"); renderAll(); } },
+      { label: `魅力交涉说服退兵 (需魅力≥6，当前${getStat("charm")})`, cls: "cyan", onClick: () => {
+        if (getStat("charm") < 6) { SFX.warn(); addLog("warn", "魅力不足，强盗头子根本不吃你这一套！"); return; }
+        G.flags.robberDefeated = true;
+        addItem("robberHead", 1); addItem("dryMeat", 6); addItem("cap", 45);
+        SFX.good();
+        addLog("story", "凭借惊人的口才与威慑力，你说服强盗头子交出了掠夺物资与徽章！");
+        closeModal(); renderAll();
+      }}
+    ]);
+    return;
+  }
+
+  if (lmId === "vault7_main") {
+    const btns = [];
+    if (!G.flags.vault7SafeDone) {
+      btns.push({ label: "撬开监督员保险箱 (需开锁器×1)", cls: "amber", onClick: () => {
+        if (!removeItem("unlocker", 1)) { SFX.warn(); addLog("warn", "需要【开锁器】×1。"); return; }
+        G.flags.vault7SafeDone = true;
+        addItem("dataChip", 1); addItem("headring", 1); addItem("radClear", 3);
+        SFX.good();
+        addLog("story", "打开保险箱！获得【数据晶片】【精神头环】与辐尔康×3！");
+        closeModal(); renderAll();
+      }});
+    }
+    if (!G.flags.vault7TerminalDone) {
+      btns.push({ label: "接入主控终端 (需身份卡 或 技术≥45)", cls: "primary", onClick: () => {
+        if (G.bag.key_vault7 > 0) removeItem("key_vault7", 1);
+        else if (G.tech < 45) { SFX.warn(); addLog("warn", "需要击杀僵尸掉落【避难所身份卡】，或达到技术≥45直接破解！"); return; }
+        G.flags.vault7TerminalDone = true;
+        addItem("log_vault7", 1); addItem("chip", 2);
+        G.grid[11][13].fog = Math.max(G.grid[11][13].fog, 1);
+        unlockAchievement("vault_diver");
+        SFX.good();
+        addLog("story", "成功导出【7号监管日志】！终端显示南方地铁隧道【月台镇】(13,11)曾截获求救信号。");
+        closeModal(); renderAll();
+      }});
+    }
+    openModal("7号避难所 · 主控室", `
+      <div class="lore-box">
+        盖革计数器发出急促的咔哒声。反应堆泄露的余晖照亮了积满灰尘的终端屏幕与监督员保险箱。
+        ${G.flags.vault7TerminalDone ? "<br><br>终端日志已导出，请前往南方【月台镇】(13,11)追查线索。" : ""}
+      </div>
+    `, btns);
+    return;
+  }
+
+  if (lmId === "station_town") {
+    const btns = [];
+    if (!G.flags.stationResolved) {
+      btns.push({ label: "调停月台镇危机：提供 10净水 + 8蜥蜴皮 (或 魅力≥8说服)", cls: "primary", onClick: () => {
+        const byCharm = getStat("charm") >= 8;
+        if (!byCharm && !consumeMaterials({ cleanWater: 10, lizardSkin: 8 })) {
+          SFX.warn(); addLog("warn", "需要交付 净水×10 + 蜥蜴皮×8，或拥有魅力≥8直接调停。"); return;
+        }
+        G.flags.stationResolved = true;
+        G.flags.c2Unlocked = true;
+        addItem("key_c2", 1); addItem("cap", 120); addItem("laser_2", 1);
+        G.grid[2][15].fog = Math.max(G.grid[2][15].fog, 1);
+        unlockAchievement("station_hero");
+        SFX.good();
+        addLog("story", "月台镇两派居民达成和解！角落里的灰色面具人走近低语：“有意思，你终于又走到了这一步。”他递给你【C2实验场磁卡】与【激光步枪】，东北坐标(15,02)已标记！");
+        closeModal(); renderAll();
+      }});
+    }
+    btns.push({ label: "【镇民收购】用 3份蜥蜴皮 换取 65瓶盖", cls: "", onClick: () => {
+      if (!removeItem("lizardSkin", 3)) { SFX.warn(); addLog("warn", "需要蜥蜴皮 ×3。"); return; }
+      addItem("cap", 65);
+      SFX.click();
+      addLog("explore", "在月台镇出售蜥蜴皮×3，获得 65 瓶盖。");
+      renderAll();
+    }});
+    openModal("月台镇 · 地下地铁聚落", `
+      <div class="lore-box">
+        废弃地铁车厢被改造成密闭聚落。1号站与3号站居民因水源和蜥蜴妖袭击剑拔弩张；阴影中站着一名戴无脸灰面具的风衣客，静静注视着你。
+      </div>
+    `, btns);
+    return;
+  }
+
+  if (lmId === "c2_chamber") {
+    if (G.flags.c2Won) {
+      openModal("C2实验场 · 火种大厅", `<div class="lore-box">火种核心已经启动，洁净的绿光正沿着旧时代管网向废土蔓延。你改变了这片绝望之地的命运。</div>`);
+      return;
+    }
+    const hasKey = G.bag.key_c2 > 0;
+    openModal("C2实验场 · 核心闸门", `
+      <div class="lore-box">
+        厚重的防爆合金闸门散发着刺眼的辐射警示灯。门后沉睡着战前最后的生态净世装置——【火种核心】，以及守卫它两百年的重型机械核心守护者。
+        ${hasKey ? "<br><br>你握紧了面具人给的【C2实验场磁卡】，磁锁发出绿色通行蜂鸣。" : "<br><br>闸门被高级磁锁封死，需要从月台镇面具人处获得【C2实验场磁卡】。"}
+      </div>
+    `, hasKey ? [
+      { label: "刷卡进入核心区，迎战【C2核心守护者】！", cls: "danger", onClick: () => {
+        closeModal();
+        startCombat("robot_boss", "robot_boss");
+        renderAll();
+      }}
+    ] : []);
+    return;
+  }
+
+  if (lmId === "cache_supply" || lmId === "cache_miner") {
+    const tile = G.grid[G.y][G.x];
+    if (tile.landmark.done) {
+      openModal(tile.landmark.name, `<div class="lore-box">这里的物资已经被你收集一空。</div>`);
+      return;
+    }
+    openModal(tile.landmark.name, `
+      <div class="lore-box">
+        ${lmId === "cache_supply"
+          ? "你在一辆倾覆的装甲车残骸中发现了密封完好的战前补给箱！"
+          : "这是几名矿工遗弃的临时营地，帆布下压着采矿工具和一箱物资。"}
+      </div>
+    `, [
+      { label: "搜刮全部物资", cls: "primary", onClick: () => {
+        tile.landmark.done = true;
+        if (lmId === "cache_supply") {
+          addItem("cure", 2); addItem("radClear", 2); addItem("bullet", 16); addItem("alloy", 6); addItem("cap", 45);
+          addLog("story", "开启军用补给箱，收获治疗针×2、辐尔康×2、子弹×16、合金×6、瓶盖×45！");
+        } else {
+          addItem("pickaxe", 1); addItem("ore", 12); addItem("metal", 8); addItem("torch", 2);
+          addLog("story", "搜刮矿工营地，收获铁镐×1、矿石×12、金属×8、火把×2！");
+        }
+        SFX.good();
+        closeModal(); renderAll();
+      }}
+    ]);
+  }
+}
+
+function showVictoryModal() {
+  openModal("★ 火种重燃 // ENDING ACHIEVED ★", `
+    <div class="lore-box" style="border-color:var(--cyan);color:var(--cyan);">
+      <b>C2核心守护者轰然倒下，火种核心的淡绿色脉冲穿透了废土铅灰色的云层。</b><br><br>
+      终端屏幕上浮现出一行来自面具人的留言：<br>
+      <i>“这一次，你打破了循环。废土很小，但活下去的人，总能种出新的春天。”</i><br><br>
+      通关耗时：第 ${formatClock(G.timeMs).day} 日 | 击杀数：${G.flags.kills} | 科技值：${G.tech} | 成就：${G.achievements.length}/${ACHIEVEMENTS.length}
+    </div>
+    <p style="color:var(--phosphor-mid);">你可以继续留在这片废土自由建设与探索，或开启新一轮废土之旅。</p>
+  `, [
+    { label: "继续自由探索废土", cls: "primary", onClick: () => closeModal() }
+  ]);
+}
+
+function openCaravanModal() {
+  const chr = getStat("charm");
+  const buyMult = Math.max(0.65, 1.12 - chr * 0.04);
+  const sellMult = Math.min(0.82, 0.42 + chr * 0.035);
+  const caps = G.bag.cap || 0;
+
+  let html = `<div style="margin-bottom:8px;display:flex;justify-content:space-between;">
+    <span>你持有瓶盖：<b style="color:var(--amber);">${caps}</b></span>
+    <span style="color:var(--phosphor-mid);">魅力 ${chr}（买价 ${Math.round(buyMult*100)}% / 卖价 ${Math.round(sellMult*100)}%）</span>
+  </div>`;
+
+  html += `<div class="section-title">商队货物 (购买)</div>`;
+  const stockKeys = Object.keys(G.caravan.stock).filter(k => G.caravan.stock[k] > 0);
+  if (!stockKeys.length) html += `<div style="color:var(--phosphor-dim);margin-bottom:8px;">商队货物已售罄。</div>`;
+  stockKeys.forEach(id => {
+    const it = ITEMS[id];
+    const price = Math.max(1, Math.round((it.price || 10) * buyMult));
+    html += `<div class="recipe-row">
+      <div class="recipe-info"><div class="recipe-title">${it.name} (库存 ${G.caravan.stock[id]})</div><div class="recipe-desc">${it.desc}</div></div>
+      <button class="tbtn sm amber" data-buy="${id}" ${caps < price ? "disabled" : ""}>购买 (${price} 瓶盖)</button>
+    </div>`;
+  });
+
+  html += `<div class="section-title">出售背包物品</div>`;
+  const sellable = Object.keys(G.bag).filter(id => id !== "cap" && ITEMS[id]?.price && ITEMS[id].type !== "quest");
+  if (!sellable.length) html += `<div style="color:var(--phosphor-dim);">没有可出售的物品。</div>`;
+  sellable.forEach(id => {
+    const it = ITEMS[id];
+    const price = Math.max(1, Math.round(it.price * sellMult));
+    html += `<div class="recipe-row">
+      <div class="recipe-info"><div class="recipe-title">${it.name} ×${G.bag[id]}</div></div>
+      <button class="tbtn sm" data-sell="${id}">卖出1个 (+${price} 瓶盖)</button>
+    </div>`;
+  });
+
+  openModal("旅行商队 // 废土易货终端", html, []);
+  document.querySelectorAll("[data-buy]").forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.buy;
+      const price = Math.max(1, Math.round((ITEMS[id].price || 10) * buyMult));
+      if ((G.bag.cap || 0) < price || G.caravan.stock[id] <= 0) return;
+      if (!addItem(id, 1)) return;
+      removeItem("cap", price);
+      G.caravan.stock[id]--;
+      SFX.good();
+      addLog("explore", `向商队购买了【${ITEMS[id].name}】(-${price} 瓶盖)。`);
+      renderAll();
+      openCaravanModal();
+    };
+  });
+  document.querySelectorAll("[data-sell]").forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.sell;
+      const price = Math.max(1, Math.round(ITEMS[id].price * sellMult));
+      if (!removeItem(id, 1)) return;
+      addItem("cap", price);
+      SFX.click();
+      addLog("explore", `向商队出售【${ITEMS[id].name}】(+${price} 瓶盖)。`);
+      renderAll();
+      openCaravanModal();
+    };
+  });
+}
+
+/* =========================================================================
+   11. LOCALSTORAGE PERSISTENCE + BASE64 IMPORT/EXPORT (Zero Backend!)
+   ========================================================================= */
+function encodeSave(state) {
+  const json = JSON.stringify(state);
+  return btoa(unescape(encodeURIComponent(json)));
+}
+function decodeSave(str) {
+  const json = decodeURIComponent(escape(atob(str.trim())));
+  const obj = JSON.parse(json);
+  if (!obj || !obj.grid || !obj.special) throw new Error("存档格式无效");
+  return obj;
+}
+
+function saveToLocal(silent = false) {
+  try {
+    localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(G));
+    if (!silent) {
+      SFX.good();
+      addLog("sys", "游戏进度已保存至本地浏览器存储 (localStorage)。");
+    }
+    return true;
+  } catch (e) {
+    addLog("warn", "本地存档失败：" + e.message);
+    return false;
+  }
+}
+
+function loadFromLocal() {
+  try {
+    const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+    if (!raw) { addLog("warn", "未找到本地存档。"); return false; }
+    G = JSON.parse(raw);
+    recalcLimits();
+    updateFogOfWar();
+    SFX.good();
+    addLog("sys", "已成功读取本地存档！");
+    renderAll();
+    return true;
+  } catch (e) {
+    alert("读取本地存档失败：" + e.message);
+    return false;
+  }
+}
+
+function openSaveManager() {
+  const code = encodeSave(G);
+  openModal("本地存档管理 // 无后台离线存取", `
+    <p style="color:var(--phosphor-mid);margin-bottom:8px;">
+      所有存档均存储在当前浏览器的 <code>localStorage</code> 中，无需任何后台服务器。你也可以复制下方存档码进行跨设备备份或导入。
+    </p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+      <button class="tbtn primary" id="smSaveNow">立即覆盖本地存档</button>
+      <button class="tbtn cyan" id="smLoadNow">读取本地存档</button>
+      <button class="tbtn danger" id="smNewGame">重新开局</button>
+    </div>
+    <div class="section-title">导出存档码</div>
+    <textarea class="ttextarea" id="smExportBox" rows="4" readonly>${code}</textarea>
+    <div style="margin:6px 0 10px;">
+      <button class="tbtn sm" id="smCopyCode">复制存档码</button>
+    </div>
+    <div class="section-title">导入存档码</div>
+    <textarea class="ttextarea" id="smImportBox" rows="3" placeholder="在此粘贴之前导出的 Base64 存档码..."></textarea>
+    <div style="margin-top:6px;">
+      <button class="tbtn sm amber" id="smImportBtn">导入并载入存档</button>
+    </div>
+  `);
+  document.getElementById("smSaveNow").onclick = () => { saveToLocal(false); document.getElementById("smExportBox").value = encodeSave(G); };
+  document.getElementById("smLoadNow").onclick = () => { if (loadFromLocal()) closeModal(); };
+  document.getElementById("smNewGame").onclick = () => { closeModal(); showBootModal(); };
+  document.getElementById("smCopyCode").onclick = () => {
+    const el = document.getElementById("smExportBox");
+    el.select();
+    navigator.clipboard?.writeText(el.value).catch(() => document.execCommand("copy"));
+    SFX.good();
+    addLog("sys", "存档码已复制到剪贴板。");
+  };
+  document.getElementById("smImportBtn").onclick = () => {
+    try {
+      const imported = decodeSave(document.getElementById("smImportBox").value);
+      G = imported;
+      saveToLocal(true);
+      recalcLimits();
+      updateFogOfWar();
+      SFX.good();
+      addLog("sys", "已成功导入外部存档码！");
+      closeModal();
+      renderAll();
+    } catch (e) {
+      SFX.warn();
+      alert("导入失败：存档码无效或已损坏。");
+    }
+  };
+}
+
+/* =========================================================================
+   12. UI RENDERERS
+   ========================================================================= */
+function renderHeader() {
+  const clk = formatClock(G.timeMs);
+  document.getElementById("clockDisplay").textContent = clk.full;
+  document.getElementById("modeBadge").textContent = G.beginner ? "新手缓冲" : "标准废土";
+  const wEl = document.getElementById("weatherDisplay");
+  if (G.weather.type === "clear") {
+    wEl.textContent = "天气: 废土微风";
+    wEl.className = "weather-tag";
+  } else if (G.weather.type === "sandstorm") {
+    const leftH = Math.max(1, Math.ceil((G.weather.changeMs - G.timeMs) / 3600000));
+    wEl.textContent = `⚠ 沙尘暴 (${leftH}h)`;
+    wEl.className = "weather-tag warn";
+  } else {
+    const leftH = Math.max(1, Math.ceil((G.weather.changeMs - G.timeMs) / 3600000));
+    wEl.textContent = `☢ 辐射雨 (${leftH}h)`;
+    wEl.className = "weather-tag danger";
+  }
+  document.getElementById("btnClockToggle").textContent = realtimeClock ? "时间: 实时流逝" : "时间: 行动推进";
+}
+
+function renderVitals() {
+  document.getElementById("capsDisplay").textContent = `瓶盖: ${G.bag.cap || 0}`;
+  document.getElementById("techDisplay").textContent = `技术: ${G.tech}`;
+
+  const vitals = [
+    { k: "hp",     name: "生命 HP",  val: Math.ceil(G.hp), max: G.hpMax, pct: (G.hp / G.hpMax) * 100, warn: 45, danger: 22 },
+    { k: "hunger", name: "饱食 HUN", val: Math.round(G.hunger), max: 100, pct: G.hunger, warn: 35, danger: 15 },
+    { k: "thirst", name: "水分 THR", val: Math.round(G.thirst), max: 100, pct: G.thirst, warn: 35, danger: 15 },
+    { k: "energy", name: "精力 ENG", val: Math.round(G.energy), max: 100, pct: G.energy, warn: 25, danger: 10 },
+    { k: "san",    name: "理智 SAN", val: Math.round(G.san), max: 100, pct: clamp(G.san, 0, 100), warn: 35, danger: 15 },
+    { k: "rad",    name: "辐射 RAD", val: Math.round(G.rad), max: 450, pct: clamp((G.rad / 300) * 100, 0, 100), isRad: true }
+  ];
+
+  let html = "";
+  vitals.forEach(v => {
+    let cls = v.isRad ? "vital-row rad" : "vital-row";
+    if (!v.isRad) {
+      if (v.pct <= v.danger) cls += " danger";
+      else if (v.pct <= v.warn) cls += " warn";
+    } else if (v.val >= 120) {
+      cls += " danger";
+    } else if (v.val >= 45) {
+      cls += " warn";
+    }
+    html += `<div class="${cls}">
+      <div class="vital-top">
+        <span class="vital-name">${v.name}</span>
+        <span class="vital-val">${v.val} / ${v.max}</span>
+      </div>
+      <div class="vital-bar"><div class="vital-bar-fill" style="width:${clamp(v.pct, 0, 100)}%"></div></div>
+    </div>`;
+  });
+
+  // Buffs
+  const buffKeys = Object.keys(G.buffs);
+  html += `<div class="buff-list">`;
+  if (!buffKeys.length) {
+    html += `<span class="buff-pill">状态正常</span>`;
+  } else {
+    buffKeys.forEach(id => {
+      const b = BUFF_META[id] || { name: id, type: "none", desc: "" };
+      html += `<span class="buff-pill ${b.type}" title="${b.desc}">${b.name}</span>`;
+    });
+  }
+  html += `</div>`;
+  document.getElementById("vitalsBody").innerHTML = html;
+
+  // Character SPECIAL + Combat Stats + Equipment
+  const cs = getCombatStats();
+  let cHtml = `<div class="stats-grid">`;
+  Object.keys(SPECIAL_META).forEach(k => {
+    const m = SPECIAL_META[k];
+    cHtml += `<div class="stat-cell" title="${m.desc}"><span class="k">${m.name}</span><span class="v">${getStat(k)}</span></div>`;
+  });
+  cHtml += `<div class="stat-cell" title="攻击力"><span class="k">攻击</span><span class="v">${cs.atk}</span></div>`;
+  cHtml += `<div class="stat-cell" title="防御减伤"><span class="k">防御</span><span class="v">${cs.def}</span></div>`;
+  cHtml += `<div class="stat-cell" title="暴击概率"><span class="k">暴击</span><span class="v">${cs.crit}%</span></div>`;
+  cHtml += `<div class="stat-cell" title="闪避概率"><span class="k">闪避</span><span class="v">${cs.dodge}%</span></div>`;
+  cHtml += `</div>`;
+
+  const slots = [
+    ["weapon", "武器"], ["ammo", "弹药"], ["head", "头部"], ["body", "护甲"], ["foot", "足部"]
+  ];
+  cHtml += `<div class="section-title" style="margin-top:9px;">当前装备</div><div class="equip-list">`;
+  slots.forEach(([sk, label]) => {
+    const id = G.equip[sk];
+    const qty = sk === "ammo" && id ? ` (${G.bag[id] || 0})` : "";
+    cHtml += `<div class="equip-row">
+      <span class="equip-slot">${label}</span>
+      <span class="${id ? "equip-name" : "equip-empty"}">${id ? ITEMS[id].name + qty : "— 未装备 —"}</span>
+    </div>`;
+  });
+  cHtml += `</div>`;
+
+  // Quick shelter status
+  cHtml += `<div class="section-title" style="margin-top:9px;">背包与水壶</div>
+    <div style="font-size:11.5px;display:flex;justify-content:space-between;color:var(--phosphor-mid);">
+      <span>格数: <b style="color:var(--phosphor-bright);">${countBagSlots()}/${G.bagCap}</b></span>
+      <span>水壶: <b style="color:var(--cyan);">${totalLiquidInBag()}/${G.kettleCap}</b></span>
+    </div>`;
+  document.getElementById("charBody").innerHTML = cHtml;
+}
+
+function renderMap() {
+  const mapEl = document.getElementById("gridMap");
+  let exploredCount = 0;
+  let html = `<div class="axis-label"></div>`;
+  for (let x = 0; x < MAP_W; x++) html += `<div class="axis-label">${pad2(x)}</div>`;
+
+  for (let y = 0; y < MAP_H; y++) {
+    html += `<div class="axis-label">${pad2(y)}</div>`;
+    for (let x = 0; x < MAP_W; x++) {
+      const tile = G.grid[y][x];
+      if (tile.fog > 0) exploredCount++;
+      const isPlayer = x === G.x && y === G.y;
+      const isAdj = Math.abs(x - G.x) + Math.abs(y - G.y) === 1;
+      const isCaravan = G.caravan.active && G.caravan.x === x && G.caravan.y === y;
+      const b = BIOMES[tile.biome];
+
+      let cls = `map-cell fog-${tile.fog} b-${tile.biome}`;
+      if (isPlayer) cls += " is-player";
+      if (tile.fog === 0 && isAdj) cls += " adjacent-move";
+      if (tile.landmark && tile.fog > 0) cls += " landmark";
+
+      let glyph = "░";
+      let dot = "";
+      if (isPlayer) {
+        glyph = "@";
+      } else if (tile.fog > 0) {
+        glyph = isCaravan ? "T" : b.glyph;
+        if (isCaravan) dot = `<span class="cell-dot caravan">$</span>`;
+        else if (tile.landmark && tile.biome !== "home" && !tile.landmark.done) dot = `<span class="cell-dot quest">★</span>`;
+        else if (b.rad >= 3) dot = `<span class="cell-dot rad">☢</span>`;
+        else if (b.danger >= 4) dot = `<span class="cell-dot danger">!</span>`;
+      }
+      html += `<div class="${cls}" data-x="${x}" data-y="${y}" role="gridcell">${glyph}${dot}</div>`;
+    }
+  }
+  mapEl.innerHTML = html;
+
+  const pct = Math.round((exploredCount / (MAP_W * MAP_H)) * 100);
+  document.getElementById("mapMetaDisplay").textContent = `视野半径: ${getVisionRadius().toFixed(1)} | 探索进度: ${pct}% (${exploredCount}/${MAP_W * MAP_H})`;
+
+  updateTelemetry(G.x, G.y);
+
+  // Bind click & hover on grid cells
+  mapEl.querySelectorAll(".map-cell").forEach(cell => {
+    const cx = parseInt(cell.dataset.x, 10);
+    const cy = parseInt(cell.dataset.y, 10);
+    cell.onclick = () => handleCellClick(cx, cy);
+    cell.onmouseenter = () => updateTelemetry(cx, cy);
+  });
+  mapEl.onmouseleave = () => updateTelemetry(G.x, G.y);
+}
+
+function updateTelemetry(x, y) {
+  const t = G.grid[y][x];
+  const el = document.getElementById("tileTelemetry");
+  if (t.fog === 0) {
+    el.innerHTML = `<span>坐标 (${pad2(x)},${pad2(y)})</span><span class="dim">| 战争迷雾 [未知区域] — 点击邻近格探索</span>`;
+    return;
+  }
+  const b = BIOMES[t.biome];
+  const isCaravan = G.caravan.active && G.caravan.x === x && G.caravan.y === y;
+  const lm = t.landmark ? ` | <span style="color:var(--cyan);">★ ${t.landmark.name}</span>` : "";
+  const car = isCaravan ? ` | <span style="color:var(--amber);">$ 旅行商队</span>` : "";
+  const rad = b.rad > 0 ? `<span class="rad-warn">辐射:${b.rad}</span>` : `<span class="dim">辐射:0</span>`;
+  const danger = b.danger > 0 ? `<span style="color:${b.danger>=4?"var(--danger)":"var(--amber)"};">危险:${"★".repeat(b.danger)}</span>` : `<span style="color:var(--cyan);">安全区</span>`;
+  el.innerHTML = `<span>(${pad2(x)},${pad2(y)}) <b>${b.name}</b></span> ${rad} ${danger}${lm}${car}`;
+}
+
+function renderDeck() {
+  document.querySelectorAll(".deck-tab").forEach(t => {
+    t.classList.toggle("active", t.dataset.tab === activeDeckTab);
+  });
+  const body = document.getElementById("deckBody");
+
+  // Combat takes priority inside Area tab or always shows banner
+  if (G.combat && activeDeckTab === "area") {
+    renderCombatDeck(body);
+    return;
+  }
+
+  if (activeDeckTab === "area") renderAreaDeck(body);
+  else if (activeDeckTab === "bag") renderBagDeck(body);
+  else if (activeDeckTab === "craft") renderCraftDeck(body);
+  else if (activeDeckTab === "quest") renderQuestDeck(body);
+}
+
+function renderCombatDeck(body) {
+  const c = G.combat;
+  const ps = getCombatStats();
+  const trackLen = 12;
+  let trackHtml = "";
+  for (let i = 1; i <= trackLen; i++) {
+    let cls = "dist-cell";
+    let txt = "·";
+    if (i === 1) { cls += " p-pos"; txt = "@"; }
+    else if (i === c.dis + 1 || (c.dis + 1 > trackLen && i === trackLen)) { cls += " e-pos"; txt = "E"; }
+    else if (i <= ps.range + 1) { cls += " in-range"; }
+    trackHtml += `<span class="${cls}">${txt}</span>`;
+  }
+  const inRange = c.dis <= ps.range;
+  const skillBtn = ps.weapon.skill
+    ? `<button class="tbtn cyan" id="cbSkill" ${!inRange ? "disabled" : ""} title="${ps.weapon.skill.desc}">⚡ ${ps.weapon.skill.name} (Q) [-${ps.weapon.skill.cost}精]</button>`
+    : "";
+
+  // Quick usable meds in combat
+  const combatMeds = ["cure", "bandage", "antidote", "dope", "inviBoy"].filter(id => G.bag[id] > 0);
+  let medHtml = "";
+  if (combatMeds.length) {
+    medHtml = `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:11.5px;">
+      <span style="color:var(--phosphor-mid);">战中道具:</span>
+      ${combatMeds.map(id => `<button class="tbtn sm" data-cmed="${id}">${ITEMS[id].name}×${G.bag[id]}</button>`).join("")}
+    </div>`;
+  }
+
+  body.innerHTML = `<div class="combat-box">
+    <div class="combat-header">
+      <div>
+        <div class="combatant-name">你 [${ps.weapon.name} 攻${ps.atk} 射程${ps.range}m]</div>
+        <div class="vital-bar"><div class="vital-bar-fill" style="width:${(G.hp/G.hpMax)*100}%"></div></div>
+        <div style="font-size:11px;margin-top:2px;">HP ${Math.ceil(G.hp)}/${G.hpMax} | 精力 ${Math.round(G.energy)}</div>
+      </div>
+      <div class="combat-vs">VS<br>${c.dis}m</div>
+      <div>
+        <div class="combatant-name enemy">${c.name} [攻${c.atk} 防${c.def} 射程${c.range}m]</div>
+        <div class="vital-bar"><div class="vital-bar-fill" style="width:${(c.hp/c.hpMax)*100}%;background:var(--danger);"></div></div>
+        <div style="font-size:11px;margin-top:2px;text-align:right;color:var(--danger);">HP ${c.hp}/${c.hpMax}${c.enemyVenom ? " [中毒]" : ""}${c.enemyStun ? " [眩晕]" : ""}</div>
+      </div>
+    </div>
+    <div class="distance-track">
+      <div>当前距离: <b style="color:${inRange?"var(--phosphor-bright)":"var(--amber)"};">${c.dis}m</b> ${inRange ? "[已在射程内]" : "[超出射程，请前进]"}</div>
+      <div class="dist-cells">${trackHtml}</div>
+    </div>
+    <div class="combat-controls">
+      <button class="tbtn danger" id="cbAtk" ${!inRange ? "disabled" : ""}>⚔ 进攻 (A)</button>
+      ${skillBtn}
+      <button class="tbtn" id="cbFwd">→ 前进 (W)</button>
+      <button class="tbtn" id="cbBwd">← 后退 (S)</button>
+      <button class="tbtn" id="cbDef">🛡 防御 (D)</button>
+      <button class="tbtn amber" id="cbEsc">↩ 逃跑 (F)</button>
+    </div>
+    ${medHtml}
+    <div class="combat-mini-log">${c.log.slice(0, 6).map(l => `<div>&gt; ${l}</div>`).join("")}</div>
+  </div>`;
+
+  document.getElementById("cbAtk").onclick = () => combatAction("attack");
+  if (document.getElementById("cbSkill")) document.getElementById("cbSkill").onclick = () => combatAction("skill");
+  document.getElementById("cbFwd").onclick = () => combatAction("forward");
+  document.getElementById("cbBwd").onclick = () => combatAction("backward");
+  document.getElementById("cbDef").onclick = () => combatAction("defend");
+  document.getElementById("cbEsc").onclick = () => combatAction("escape");
+  body.querySelectorAll("[data-cmed]").forEach(b => b.onclick = () => useItem(b.dataset.cmed));
+}
+
+function renderAreaDeck(body) {
+  const tile = G.grid[G.y][G.x];
+  const b = BIOMES[tile.biome];
+  const isHome = tile.biome === "home";
+  const isCaravan = G.caravan.active && G.caravan.x === G.x && G.caravan.y === G.y;
+
+  let html = `<div style="margin-bottom:8px;color:var(--phosphor-mid);font-size:12px;">
+    <b style="color:var(--phosphor-bright);">[${b.name} (${pad2(G.x)},${pad2(G.y)})]</b> ${b.desc}
+  </div>`;
+
+  if (isCaravan) {
+    html += `<div class="action-card highlight" style="margin-bottom:8px;">
+      <div class="action-card-title"><span>$ 旅行商队驻扎于此</span><span style="color:var(--amber);">限时交易</span></div>
+      <div class="action-card-desc">你可以用瓶盖购买稀缺药品、弹药和材料，或出售战利品换取瓶盖。</div>
+      <div class="action-card-foot"><button class="tbtn sm amber" id="actOpenCaravan">打开商队交易终端</button></div>
+    </div>`;
+  }
+
+  if (isHome) {
+    html += `<div class="section-title">庇护所核心设施</div><div class="action-grid">`;
+
+    // Bed
+    const bedNames = ["空地", "草垫床铺", "软木床", "电磁恢复舱"];
+    html += `<div class="action-card">
+      <div class="action-card-title"><span>🛏 ${bedNames[G.facilities.bed]}</span><span>Lv.${G.facilities.bed}</span></div>
+      <div class="action-card-desc">安全休整，恢复精力、理智${G.facilities.bed >= 1 ? "与生命" : ""}。</div>
+      <div class="action-card-foot">
+        <button class="tbtn sm primary" data-rest="2">小睡 2h</button>
+        <button class="tbtn sm" data-rest="6">深睡 6h</button>
+      </div>
+    </div>`;
+
+    // Workbench locked/unlocked
+    if (G.facilities.workbench === 0) {
+      html += `<div class="action-card highlight">
+        <div class="action-card-title"><span>🔒 锁住的铁门</span><span style="color:var(--amber);">剧情</span></div>
+        <div class="action-card-desc">通往地下工作间、旧电脑与熔炉。需要先在【制作】中打造一把【撬棍】撬开。</div>
+        <div class="action-card-foot"><button class="tbtn sm cyan" id="actUnlockWB">用撬棍撬开</button></div>
+      </div>`;
+    } else {
+      html += `<div class="action-card">
+        <div class="action-card-title"><span>🔧 工作台</span><span style="color:var(--cyan);">已解锁</span></div>
+        <div class="action-card-desc">打造采矿工具、远程武器、防护装甲与电子设备。</div>
+        <div class="action-card-foot"><button class="tbtn sm" data-gocraft="work">打开工作台</button><button class="tbtn sm" data-gocraft="gear">武器/防具</button></div>
+      </div>`;
+
+      // Computer
+      if (G.facilities.computer === 0) {
+        html += `<div class="action-card highlight">
+          <div class="action-card-title"><span>💻 损坏的旧电脑</span><span style="color:var(--amber);">待修理</span></div>
+          <div class="action-card-desc">需要【技术≥10】与【电子废料×12】来修复电路，修好后可无限科研提升技术。</div>
+          <div class="action-card-foot"><button class="tbtn sm amber" id="actFixPC">修理旧电脑</button></div>
+        </div>`;
+      } else {
+        html += `<div class="action-card">
+          <div class="action-card-title"><span>💻 旧电脑数据库</span><span style="color:var(--cyan);">在线</span></div>
+          <div class="action-card-desc">耗费1小时与14精力研习战前科技，持续提升技术等级。</div>
+          <div class="action-card-foot"><button class="tbtn sm cyan" id="actResearch">开始科研 (+技术)</button></div>
+        </div>`;
+      }
+
+      // Forge
+      if (G.facilities.forge < 2) {
+        html += `<div class="action-card highlight">
+          <div class="action-card-title"><span>🔥 熄灭的熔炉</span><span style="color:var(--amber);">${G.facilities.forge === 0 ? "管道堵塞" : "需要预热"}</span></div>
+          <div class="action-card-desc">${G.facilities.forge === 0
+            ? "需要【铲子×1 + 铁镐×1】疏通管道（可回收核废料）。"
+            : "需要【技术≥12】与【矿石×8 + 木头×10】重新点燃高炉。"}</div>
+          <div class="action-card-foot"><button class="tbtn sm amber" id="actFixForge">${G.facilities.forge === 0 ? "疏通熔炉" : "点燃熔炉"}</button></div>
+        </div>`;
+      } else {
+        html += `<div class="action-card">
+          <div class="action-card-title"><span>🔥 工业熔炉</span><span style="color:var(--cyan);">运转中</span></div>
+          <div class="action-card-desc">将矿石冶炼为金属与合金，或从核废料中提炼浓缩铀。</div>
+          <div class="action-card-foot"><button class="tbtn sm" data-gocraft="work">前往冶炼</button></div>
+        </div>`;
+      }
+    }
+
+    // Well
+    if (G.facilities.well > 0) {
+      html += `<div class="action-card">
+        <div class="action-card-title"><span>💧 地下深水井</span><span style="color:var(--cyan);">储水 ${G.wellWater}/20</span></div>
+        <div class="action-card-desc">每4小时自动渗出淡水${G.facilities.filter >= 2 ? "（已直连净水器）" : ""}。</div>
+        <div class="action-card-foot"><button class="tbtn sm cyan" id="actWell">提取井水</button></div>
+      </div>`;
+    }
+
+    // Farm
+    if (G.facilities.farm > 0) {
+      let plotDesc = "";
+      if (!G.farmPlots.length) plotDesc = "当前3块耕地空闲，可种植种子、土豆、花生或仙人掌。";
+      else {
+        plotDesc = G.farmPlots.map((p, idx) => {
+          const leftH = Math.ceil((p.readyMs - G.timeMs) / 3600000);
+          return leftH <= 0
+            ? `<button class="tbtn sm primary" data-harvest="${idx}">收获 ${ITEMS[p.crop].name}</button>`
+            : `<span style="margin-right:6px;">${ITEMS[p.crop].name}(${leftH}h)</span>`;
+        }).join(" ");
+      }
+      const plantable = ["seed", "patato", "peanut", "cactus"].filter(id => G.bag[id] > 0);
+      html += `<div class="action-card">
+        <div class="action-card-title"><span>🌱 庇护所农田</span><span>${G.farmPlots.length}/3 块</span></div>
+        <div class="action-card-desc">${plotDesc}</div>
+        <div class="action-card-foot">
+          ${G.farmPlots.length < 3 ? (plantable.map(id => `<button class="tbtn sm" data-plant="${id}">种${ITEMS[id].name}</button>`).join("") || `<span style="font-size:11px;color:var(--phosphor-dim);">无可用种子</span>`) : ""}
+        </div>
+      </div>`;
+    }
+
+    // Box
+    if (G.facilities.box > 0) {
+      const boxCount = Object.keys(G.box).length;
+      html += `<div class="action-card">
+        <div class="action-card-title"><span>📦 储物箱</span><span>${boxCount} 种物品</span></div>
+        <div class="action-card-desc">存放过剩物资，制造时会自动计入储物箱库存。</div>
+        <div class="action-card-foot"><button class="tbtn sm" id="actOpenBox">管理储物箱</button></div>
+      </div>`;
+    }
+
+    html += `</div>`;
+  } else {
+    // Wilderness / Landmark Actions
+    if (tile.landmark) {
+      html += `<div class="action-card highlight" style="margin-bottom:8px;">
+        <div class="action-card-title"><span>★ 地标事件：${tile.landmark.name}</span><span style="color:var(--cyan);">可交互</span></div>
+        <div class="action-card-desc">此地存在特殊人物、剧情线索或隐秘设施，点击展开探查。</div>
+        <div class="action-card-foot"><button class="tbtn sm primary" id="actLandmark">进入 / 交互【${tile.landmark.name}】</button></div>
+      </div>`;
+    }
+
+    html += `<div class="section-title">区域探索与采集</div><div class="action-grid">`;
+    tile.resources.forEach((res, idx) => {
+      const needToolTxt = res.reqTool ? ` · 需[${ITEMS[res.reqTool].name}]` : "";
+      html += `<div class="action-card">
+        <div class="action-card-title"><span>⛏ ${res.name}</span><span>余量 ${res.val}/${res.max}</span></div>
+        <div class="action-card-desc">产出：${Object.entries(res.get).map(([k,v]) => `${ITEMS[k].name}×${v}`).join("、")}</div>
+        <div class="action-card-meta">消耗 ${res.energy} 精力${needToolTxt}</div>
+        <div class="action-card-foot"><button class="tbtn sm" data-gather="${idx}" ${res.val <= 0 ? "disabled" : ""}>采集</button></div>
+      </div>`;
+    });
+
+    html += `<div class="action-card">
+      <div class="action-card-title"><span>🔍 拾荒 / 翻找杂物</span><span>余量 ${tile.trashLeft}</span></div>
+      <div class="action-card-desc">在废墟瓦砾中搜索零件、布料、瓶盖与随机废土物资。</div>
+      <div class="action-card-meta">消耗 6 精力 · 25 分钟</div>
+      <div class="action-card-foot"><button class="tbtn sm" id="actScavenge" ${tile.trashLeft <= 0 ? "disabled" : ""}>开始拾荒</button></div>
+    </div>`;
+
+    if (tile.enemies.length) {
+      html += `<div class="action-card danger-card">
+        <div class="action-card-title"><span>⚔ 搜寻猎物/敌人</span><span style="color:var(--danger);">战斗</span></div>
+        <div class="action-card-desc">可能遭遇：${tile.enemies.map(e => CREEPS[e].name).join("、")}。</div>
+        <div class="action-card-meta">消耗 4 精力</div>
+        <div class="action-card-foot"><button class="tbtn sm danger" id="actHunt">主动搜寻</button></div>
+      </div>`;
+    }
+
+    html += `<div class="action-card">
+      <div class="action-card-title"><span>⛺ 野外扎营短休</span><span>2 小时</span></div>
+      <div class="action-card-desc">就地休整恢复少量精力，但野外休息效率低于庇护所。</div>
+      <div class="action-card-foot"><button class="tbtn sm" data-rest="2">短休 2h</button></div>
+    </div>`;
+
+    html += `</div>`;
+  }
+
+  body.innerHTML = html;
+
+  // Bind area events
+  if (document.getElementById("actOpenCaravan")) document.getElementById("actOpenCaravan").onclick = openCaravanModal;
+  if (document.getElementById("actLandmark")) document.getElementById("actLandmark").onclick = () => openLandmarkEvent(tile.landmark.id);
+  if (document.getElementById("actScavenge")) document.getElementById("actScavenge").onclick = scavengeTile;
+  if (document.getElementById("actHunt")) document.getElementById("actHunt").onclick = huntInTile;
+  if (document.getElementById("actResearch")) document.getElementById("actResearch").onclick = researchComputer;
+  if (document.getElementById("actWell")) document.getElementById("actWell").onclick = collectWellWater;
+  if (document.getElementById("actOpenBox")) document.getElementById("actOpenBox").onclick = openBoxModal;
+
+  body.querySelectorAll("[data-gather]").forEach(btn => btn.onclick = () => gatherResource(parseInt(btn.dataset.gather, 10)));
+  body.querySelectorAll("[data-rest]").forEach(btn => btn.onclick = () => restAction(parseInt(btn.dataset.rest, 10)));
+  body.querySelectorAll("[data-plant]").forEach(btn => btn.onclick = () => plantCrop(btn.dataset.plant));
+  body.querySelectorAll("[data-harvest]").forEach(btn => btn.onclick = () => harvestCrop(parseInt(btn.dataset.harvest, 10)));
+  body.querySelectorAll("[data-gocraft]").forEach(btn => btn.onclick = () => {
+    activeDeckTab = "craft";
+    activeCraftCat = btn.dataset.gocraft;
+    renderDeck();
+  });
+
+  if (document.getElementById("actUnlockWB")) {
+    document.getElementById("actUnlockWB").onclick = () => {
+      if (!G.bag.crowbar) { SFX.warn(); addLog("warn", "需要携带【撬棍】才能撬开这扇铁门！先去[3]制作与庇护所里手工打造撬棍吧。"); return; }
+      G.facilities.workbench = 1;
+      SFX.good();
+      addLog("story", "咔嚓！你用撬棍撬开了铁门，发现了【工作台】、一台坏掉的【旧电脑】和一座熄灭的【熔炉】！");
+      renderAll();
+    };
+  }
+  if (document.getElementById("actFixPC")) {
+    document.getElementById("actFixPC").onclick = () => {
+      if (G.tech < 10 || !consumeMaterials({ elecWaste: 12 }, true)) {
+        SFX.warn(); addLog("warn", "需要技术 ≥ 10 且拥有 电子废料×12。"); return;
+      }
+      G.facilities.computer = 1;
+      SFX.good();
+      addLog("story", "旧电脑发出嗡鸣并亮起熟悉的绿屏！自检通过，现在可随时进行科研提升技术。");
+      renderAll();
+    };
+  }
+  if (document.getElementById("actFixForge")) {
+    document.getElementById("actFixForge").onclick = () => {
+      if (G.facilities.forge === 0) {
+        if (!G.bag.shovel || !G.bag.pickaxe) { SFX.warn(); addLog("warn", "疏通管道需要携带【铲子】和【铁镐】。"); return; }
+        G.facilities.forge = 1;
+        addItem("nucWaste", 12);
+        SFX.good();
+        addLog("story", "成功疏通熔炉管道，并清理出核废料×12！接下来可以重新点燃熔炉。");
+      } else {
+        if (G.tech < 12 || !consumeMaterials({ ore: 8, wood: 10 }, true)) {
+          SFX.warn(); addLog("warn", "点燃熔炉需要技术 ≥ 12，矿石×8，木头×10。"); return;
+        }
+        G.facilities.forge = 2;
+        SFX.good();
+        addLog("story", "熊熊炉火重新燃起！【工业熔炉】已上线，现在可以熔炼金属、合金与浓缩铀！");
+      }
+      renderAll();
+    };
+  }
+}
+
+function openBoxModal() {
+  const boxKeys = Object.keys(G.box).filter(k => G.box[k] > 0);
+  let html = `<p style="color:var(--phosphor-mid);margin-bottom:8px;">储物箱中的材料在庇护所制造时会自动使用。</p>`;
+  if (!boxKeys.length) {
+    html += `<div style="color:var(--phosphor-dim);">储物箱目前为空。可在【背包与装备】中点击“存箱”放入物品。</div>`;
+  } else {
+    boxKeys.forEach(id => {
+      html += `<div class="recipe-row">
+        <div class="recipe-info"><div class="recipe-title">${ITEMS[id].name} ×${G.box[id]}</div></div>
+        <button class="tbtn sm cyan" data-takebox="${id}">取出到背包</button>
+      </div>`;
+    });
+  }
+  openModal("庇护所储物箱", html);
+  document.querySelectorAll("[data-takebox]").forEach(btn => {
+    btn.onclick = () => { moveItemToBox(btn.dataset.takebox, false); openBoxModal(); };
+  });
+}
+
+function renderBagDeck(body) {
+  const filters = [
+    ["all", "全部"], ["food", "食物/药品"], ["gear", "武器/防具/弹药"], ["mat", "材料/工具"], ["quest", "任务/知识"]
+  ];
+  let html = `<div class="inv-toolbar">
+    <div style="display:flex;gap:4px;flex-wrap:wrap;">
+      ${filters.map(([k, lb]) => `<button class="tbtn sm ${activeBagFilter===k?"active":""}" data-bf="${k}">${lb}</button>`).join("")}
+    </div>
+    <div style="font-size:11.5px;color:var(--phosphor-mid);">
+      格数 ${countBagSlots()}/${G.bagCap} · 水壶 ${totalLiquidInBag()}/${G.kettleCap}
+    </div>
+  </div>`;
+
+  const keys = Object.keys(G.bag).filter(id => {
+    if (!G.bag[id] || !ITEMS[id]) return false;
+    const t = ITEMS[id].type;
+    if (activeBagFilter === "all") return true;
+    if (activeBagFilter === "food") return t === "food" || t === "drug";
+    if (activeBagFilter === "gear") return ["weapon","ammo","head","body","foot"].includes(t) || ITEMS[id].weapon;
+    if (activeBagFilter === "mat") return t === "material" || t === "tool" || t === "currency";
+    if (activeBagFilter === "quest") return t === "quest";
+    return true;
+  });
+
+  if (!keys.length) {
+    html += `<div style="color:var(--phosphor-dim);padding:12px 0;">当前分类下没有物品。</div>`;
+  } else {
+    html += `<div class="inv-grid">`;
+    const atHomeBox = G.x === HOME_X && G.y === HOME_Y && G.facilities.box > 0;
+    keys.forEach(id => {
+      const it = ITEMS[id];
+      const slot = it.weapon ? "weapon" : it.type;
+      const isEq = ["weapon","ammo","head","body","foot"].includes(slot) && G.equip[slot] === id;
+      let statTags = [];
+      if (it.attack) statTags.push(`攻+${it.attack} 射程${it.range}`);
+      if (it.effect) {
+        if (it.effect.life) statTags.push(`生命${it.effect.life>0?"+":""}${it.effect.life}`);
+        if (it.effect.hunger) statTags.push(`饱食+${it.effect.hunger}`);
+        if (it.effect.thirst) statTags.push(`水分${it.effect.thirst>0?"+":""}${it.effect.thirst}`);
+        if (it.effect.energy) statTags.push(`精力${it.effect.energy>0?"+":""}${it.effect.energy}`);
+        if (it.effect.san) statTags.push(`理智${it.effect.san>0?"+":""}${it.effect.san}`);
+        if (it.effect.radiation) statTags.push(`辐射${it.effect.radiation>0?"+":""}${it.effect.radiation}`);
+        if (it.effect.defence) statTags.push(`防+${it.effect.defence}`);
+        if (it.effect.tech) statTags.push(`技术+${it.effect.tech}`);
+      }
+      if (it.radImmune) statTags.push("防辐射");
+      if (it.vision) statTags.push("视野+1");
+      if (it.nightVision) statTags.push("夜视");
+
+      html += `<div class="item-card ${isEq?"equipped":""} ${it.rare?"rare":""}">
+        <div class="item-head">
+          <span class="item-name">${it.name}${isEq ? " [已装]" : ""}</span>
+          <span class="item-qty">×${G.bag[id]}</span>
+        </div>
+        <div class="item-desc">${it.desc}</div>
+        ${statTags.length ? `<div class="item-tags">${statTags.join(" · ")}</div>` : ""}
+        <div class="item-actions">
+          ${it.usable ? `<button class="tbtn sm primary" data-use="${id}">使用</button>` : ""}
+          ${["weapon","ammo","head","body","foot"].includes(slot) ? `<button class="tbtn sm cyan" data-eq="${id}">${isEq?"卸下":"装备"}</button>` : ""}
+          ${atHomeBox && id !== "cap" && !isEq ? `<button class="tbtn sm" data-box="${id}">存箱</button>` : ""}
+          ${it.type !== "quest" && id !== "cap" && !isEq ? `<button class="tbtn sm danger" data-drop="${id}">丢弃</button>` : ""}
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  body.innerHTML = html;
+  body.querySelectorAll("[data-bf]").forEach(b => b.onclick = () => { activeBagFilter = b.dataset.bf; renderDeck(); });
+  body.querySelectorAll("[data-use]").forEach(b => b.onclick = () => useItem(b.dataset.use));
+  body.querySelectorAll("[data-eq]").forEach(b => b.onclick = () => equipItem(b.dataset.eq));
+  body.querySelectorAll("[data-box]").forEach(b => b.onclick = () => moveItemToBox(b.dataset.box, true));
+  body.querySelectorAll("[data-drop]").forEach(b => b.onclick = () => {
+    const id = b.dataset.drop;
+    removeItem(id, 1);
+    SFX.click();
+    addLog("sys", `丢弃了 1 个【${ITEMS[id].name}】。`);
+    renderAll();
+  });
+}
+
+function renderCraftDeck(body) {
+  const atHome = G.x === HOME_X && G.y === HOME_Y;
+  const cats = [
+    ["hand", "随身手工"],
+    ["base", "庇护所建设"],
+    ["cook", "烹饪与净水"],
+    ["work", "工作台/熔炉"],
+    ["gear", "武器/装甲/药品"]
+  ];
+  let html = `<div class="craft-subtabs">
+    ${cats.map(([k, lb]) => `<button class="tbtn sm ${activeCraftCat===k?"active":""}" data-cc="${k}">${lb}</button>`).join("")}
+  </div>`;
+
+  if (!atHome && activeCraftCat !== "hand") {
+    html += `<div style="padding:6px 8px;margin-bottom:8px;border:1px solid var(--amber);color:var(--amber);background:var(--amber-dim);font-size:11.5px;">
+      当前身处野外，只能进行【随身手工】；返回地洞庇护所 (08,06) 后即可建造设施与使用工作台/炊具。
+    </div>`;
+  }
+
+  const list = RECIPES.filter(r => r.cat === activeCraftCat);
+  list.forEach(rec => {
+    const alreadyBuilt = rec.facility && G.facilities[rec.facility] >= rec.level;
+    const prevMissing = rec.facility && rec.level > 1 && G.facilities[rec.facility] < rec.level - 1;
+    if (prevMissing) return;
+
+    const facLocked = rec.needFac && (G.facilities[rec.needFac] || 0) < (rec.minLvl || 1);
+    const techLocked = rec.tech && G.tech < rec.tech;
+    const locked = facLocked || techLocked || (!atHome && rec.cat !== "hand");
+
+    let hasAll = true;
+    const reqHtml = Object.entries(rec.req).map(([id, need]) => {
+      const own = getOwnedCount(id, atHome);
+      if (own < need) hasAll = false;
+      return `<span class="${own >= need ? "req-ok" : "req-miss"}">${ITEMS[id].name} ${own}/${need}</span>`;
+    }).join("");
+
+    let lockReason = "";
+    if (alreadyBuilt) lockReason = "已建成";
+    else if (facLocked) {
+      const fn = { workbench: "需撬开工作台", forge: "需点燃熔炉", cook: "需建造炊具", filter: rec.minLvl >= 2 ? "需反渗透净水器" : "需净水过滤器" };
+      lockReason = fn[rec.needFac] || "设施未解锁";
+    } else if (techLocked) lockReason = `需技术 ${rec.tech}`;
+
+    html += `<div class="recipe-row ${locked || alreadyBuilt ? "locked" : ""}">
+      <div class="recipe-info">
+        <div class="recipe-title">${rec.name} ${lockReason ? `<span style="color:var(--amber);font-size:11px;">[${lockReason}]</span>` : ""}</div>
+        <div class="recipe-desc">${rec.desc} (${rec.costMin}分钟)</div>
+        <div class="recipe-reqs">${reqHtml}</div>
+      </div>
+      <div>
+        <button class="tbtn sm ${!locked && !alreadyBuilt && hasAll ? "primary" : ""}" data-craft="${rec.id}" ${locked || alreadyBuilt || !hasAll ? "disabled" : ""}>
+          ${alreadyBuilt ? "已完成" : (rec.facility ? "建造" : "制造")}
+        </button>
+      </div>
+    </div>`;
+  });
+
+  body.innerHTML = html;
+  body.querySelectorAll("[data-cc]").forEach(b => b.onclick = () => { activeCraftCat = b.dataset.cc; renderDeck(); });
+  body.querySelectorAll("[data-craft]").forEach(b => b.onclick = () => craftRecipe(b.dataset.craft));
+}
+
+function renderQuestDeck(body) {
+  const steps = [
+    { done: G.facilities.workbench > 0, title: "1. 开启地洞工作台", hint: "在庇护所收集材料，手工打造【撬棍】撬开锁住的铁门。" },
+    { done: G.flags.caveShadowDone,     title: "2. 探索西北山洞阴影 (06,04)", hint: "携带【火把】或拥有【感知≥6】，调查山洞深处的遗体与巨蛇。" },
+    { done: G.flags.ruinsFarmerDone,    title: "3. 搜寻东方废墟小镇 (11,05)", hint: "在旧木屋群找到【土里的书】与农夫日记，大幅提升技术并解锁种植。" },
+    { done: G.flags.villageHelped,      title: "4. 援助南方幸存者村庄 (09,09)", hint: "清剿西北强盗营地(03,03)或交付物资，从老人处获得【防辐射服】与7号避难所坐标。" },
+    { done: G.flags.vault7TerminalDone, title: "5. 探秘7号避难所 (14,09)", hint: "穿戴防辐射服进入强辐射避难所，击杀僵尸获取身份卡并读取监管终端。" },
+    { done: G.flags.stationResolved,    title: "6. 调停月台镇危机 (13,11)", hint: "追寻求救信号进入地下月台镇，化解冲突并从神秘面具人处获得【C2实验场磁卡】。" },
+    { done: G.flags.c2Won,              title: "7. 攻克C2实验场 (15,02)", hint: "整备最高级装甲与能量/高斯武器，刷卡决战核心守护者，重燃废土火种！" }
+  ];
+
+  let html = `<div class="section-title">主线生存档案 (${steps.filter(s=>s.done).length}/${steps.length})</div>`;
+  steps.forEach(s => {
+    html += `<div class="recipe-row" style="${s.done ? "border-color:var(--cyan);opacity:0.75;" : ""}">
+      <div class="recipe-info">
+        <div class="recipe-title">${s.done ? "☑ " : "☐ "}${s.title}</div>
+        <div class="recipe-desc">${s.hint}</div>
+      </div>
+    </div>`;
+  });
+
+  html += `<div class="section-title">已解锁成就 (${G.achievements.length}/${ACHIEVEMENTS.length})</div><div class="action-grid">`;
+  ACHIEVEMENTS.forEach(a => {
+    const ok = G.achievements.includes(a.id);
+    html += `<div class="action-card" style="opacity:${ok?1:0.45};${ok?"border-color:var(--amber);":""}">
+      <div class="action-card-title"><span>${ok ? "★" : "☆"} ${a.name}</span></div>
+      <div class="action-card-desc">${a.desc}</div>
+    </div>`;
+  });
+  html += `</div>`;
+  body.innerHTML = html;
+}
+
+function renderLog() {
+  const stream = document.getElementById("logStream");
+  const filtered = activeLogFilter === "all"
+    ? G.logs
+    : G.logs.filter(l => l.cat === activeLogFilter);
+
+  stream.innerHTML = filtered.slice(0, 90).map(l => `
+    <div class="log-entry cat-${l.cat}">
+      <span class="ts">[${l.ts}]</span><span class="tag">${l.tag}</span><span>${l.text}</span>
+    </div>
+  `).join("");
+  document.getElementById("logCount").textContent = `${filtered.length} / ${G.logs.length} 条记录`;
+}
+
+function renderAll() {
+  if (!G) return;
+  renderHeader();
+  renderVitals();
+  renderMap();
+  renderDeck();
+  renderLog();
+}
+
+/* =========================================================================
+   13. MODALS & BOOT CHARACTER CREATOR
+   ========================================================================= */
+function openModal(title, bodyHtml, buttons = []) {
+  document.getElementById("genericModalTitle").textContent = title;
+  document.getElementById("genericModalBody").innerHTML = bodyHtml;
+  const foot = document.getElementById("genericModalFoot");
+  foot.innerHTML = "";
+  buttons.forEach(b => {
+    const btn = document.createElement("button");
+    btn.className = `tbtn ${b.cls || ""}`;
+    btn.textContent = b.label;
+    btn.onclick = b.onClick;
+    foot.appendChild(btn);
+  });
+  if (!buttons.length) {
+    const closeBtn = document.createElement("button");
+    closeBtn.className = "tbtn";
+    closeBtn.textContent = "确定";
+    closeBtn.onclick = closeModal;
+    foot.appendChild(closeBtn);
+  }
+  document.getElementById("genericModal").classList.remove("hidden");
+}
+
+function closeModal() {
+  document.getElementById("genericModal").classList.add("hidden");
+}
+
+function showBootModal() {
+  const modal = document.getElementById("bootModal");
+  modal.classList.remove("hidden");
+
+  let mode = "standard";
+  let freePts = 3;
+  let attrs = { endurance: 4, perception: 4, charm: 4, luck: 4, agility: 4 };
+  const hasSave = !!localStorage.getItem(SAVE_STORAGE_KEY);
+  let savePreview = "";
+  if (hasSave) {
+    try {
+      const sv = JSON.parse(localStorage.getItem(SAVE_STORAGE_KEY));
+      savePreview = `第 ${formatClock(sv.timeMs).day} 日 | HP ${Math.ceil(sv.hp)}/${sv.hpMax} | 技术 ${sv.tech} | 坐标 (${pad2(sv.x)},${pad2(sv.y)})`;
+    } catch (_) {}
+  }
+
+  const renderBoot = () => {
+    const body = document.getElementById("bootBody");
+    body.innerHTML = `
+<pre class="ascii-logo">
+ _____ ___ _   ___   ____        ___    ____ _____ _____
+|_   _|_ _| \\ | \\ \\ / /\\ \\      / / \\  / ___|_   _| ____|
+  | |  | ||  \\| |\\ V /  \\ \\ /\\ / / _ \\ \\___ \\ | | |  _|
+  | |  | || |\\  | | |    \\ V  V / ___ \\ ___) || | | |___
+  |_| |___|_| \\_| |_|     \\_/\\_/_/   \\_\\____/ |_| |_____|
+
+          // 废土生存终端 · 单文件无后台完全版 //
+</pre>
+      <div class="lore-box" style="font-size:12px;">
+        公元 2241 年，地表被辐射与沙尘吞噬。你在地洞中苏醒，手中只有一台还能运转的复古绿屏生存终端。<br>
+        揭开网格地图上的战争迷雾，搜寻资源、建设地下庇护所、对抗变异生物，并追查 7 号避难所与 C2 实验场的终极真相。
+      </div>
+      ${hasSave ? `
+        <div style="margin-bottom:12px;padding:8px 10px;border:1px solid var(--cyan);background:var(--cyan-dim);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:700;color:var(--cyan);">检测到本地离线存档</div>
+            <div style="font-size:11.5px;color:var(--phosphor-bright);">${savePreview}</div>
+          </div>
+          <button class="tbtn primary" id="bootContinue">▶ 继续上次废土旅程</button>
+        </div>
+      ` : ""}
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+        <span style="font-weight:700;">新建幸存者档案 · 剩余可分配点数：<b style="color:var(--amber);">${freePts}</b></span>
+        <div style="display:flex;gap:5px;">
+          <button class="tbtn sm ${mode==="standard"?"active":""}" id="mStd">标准废土模式</button>
+          <button class="tbtn sm ${mode==="beginner"?"active":""}" id="mBeg">新手缓冲模式</button>
+          <button class="tbtn sm" id="bootReroll">随机掷点</button>
+        </div>
+      </div>
+      <div class="special-alloc">
+        ${Object.keys(SPECIAL_META).map(k => `
+          <div class="special-card" title="${SPECIAL_META[k].desc}">
+            <div class="sname">${SPECIAL_META[k].name}</div>
+            <div class="sval">${attrs[k]}</div>
+            <div class="sbtns">
+              <button class="tbtn sm" data-dec="${k}">-</button>
+              <button class="tbtn sm" data-inc="${k}">+</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+      <div style="font-size:11px;color:var(--phosphor-mid);margin-bottom:12px;">
+        提示：<b>感知</b>直接决定战争迷雾视野半径；<b>体质</b>决定生命上限与耐饿度；<b>魅力</b>影响商队物价与剧情说服。
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+        <button class="tbtn primary" id="bootStart" style="padding:7px 18px;">[ 启动终端 · 进入废土 ]</button>
+      </div>
+    `;
+
+    if (document.getElementById("bootContinue")) {
+      document.getElementById("bootContinue").onclick = () => {
+        if (loadFromLocal()) modal.classList.add("hidden");
+      };
+    }
+    document.getElementById("mStd").onclick = () => { mode = "standard"; renderBoot(); };
+    document.getElementById("mBeg").onclick = () => { mode = "beginner"; renderBoot(); };
+    document.getElementById("bootReroll").onclick = () => {
+      SFX.click();
+      attrs = { endurance: 2, perception: 2, charm: 2, luck: 2, agility: 2 };
+      const keys = Object.keys(attrs);
+      let pool = 11;
+      while (pool > 0) {
+        const k = keys[Math.floor(Math.random() * keys.length)];
+        if (attrs[k] < 8) { attrs[k]++; pool--; }
+      }
+      freePts = 2;
+      renderBoot();
+    };
+    body.querySelectorAll("[data-inc]").forEach(b => b.onclick = () => {
+      const k = b.dataset.inc;
+      if (freePts > 0 && attrs[k] < 10) { attrs[k]++; freePts--; SFX.click(); renderBoot(); }
+    });
+    body.querySelectorAll("[data-dec]").forEach(b => b.onclick = () => {
+      const k = b.dataset.dec;
+      if (attrs[k] > 2) { attrs[k]--; freePts++; SFX.click(); renderBoot(); }
+    });
+    document.getElementById("bootStart").onclick = () => {
+      G = createInitialState(attrs, mode === "beginner");
+      recalcLimits();
+      G.hp = G.hpMax;
+      updateFogOfWar();
+      refreshCaravanStock();
+      addLog("sys", "ROBCO 生存终端自检完成。欢迎来到 TinyWaste 2241。");
+      addLog("story", "你在隐蔽的地洞中醒来，随身带着少量木材、金属和水。先在【制作与庇护所】打造一把撬棍，或点击地图邻近网格揭开战争迷雾！");
+      saveToLocal(true);
+      modal.classList.add("hidden");
+      SFX.good();
+      renderAll();
+    };
+  };
+  renderBoot();
+}
+
+function showHelpModal() {
+  openModal("终端操作指南 // MANUAL", `
+    <div class="lore-box" style="font-size:12px;">
+      <b>1. 战争迷雾网格地图：</b><br>
+      • 黑色斜纹格 <code>░</code> 为未探索迷雾，点击与你相邻的格子或按 <code>W/A/S/D</code> / 方向键即可迈步探索。<br>
+      • 点击已探索的远方格子可自动寻路前往（遇敌或低精力会自动停止）。<br>
+      • 按 <code>空格</code> 或点击【雷达扫描】可短暂脉冲扩大视野并锁定附近地标坐标。<br><br>
+      <b>2. 距离战术战斗：</b><br>
+      • 战斗拥有真实距离（米）与武器射程！远程弓枪可在中远距离风筝敌人，近战武器需【前进】贴身。<br>
+      • 快捷键：<code>A</code>进攻 · <code>W</code>前进 · <code>S</code>后退 · <code>D</code>防御 · <code>Q</code>武器技能 · <code>F</code>逃跑。<br><br>
+      <b>3. 庇护所发展路线：</b><br>
+      • 收集石块和金属 → 手工打造【撬棍】→ 撬开地洞铁门解锁工作台 → 造炊具/水壶/床铺/长明灯 → 探索山洞(06,04)、废墟(11,05)、村庄(09,09) → 深入7号避难所(14,09)、月台镇(13,11)与C2实验场(15,02)！<br><br>
+      <b>4. 离线无后台存档：</b><br>
+      • 每次返回庇护所自动保存至浏览器本地；按 <code>F6</code> 随时快存，也可导出 Base64 存档码备份。
+    </div>
+  `);
+}
+
+/* =========================================================================
+   14. GLOBAL EVENT BINDINGS & KEYBOARD SHORTCUTS
+   ========================================================================= */
+function bindEvents() {
+  document.getElementById("genericModalClose").onclick = closeModal;
+  document.getElementById("btnQuickSave").onclick = () => saveToLocal(false);
+  document.getElementById("btnSaveMgr").onclick = openSaveManager;
+  document.getElementById("btnHelp").onclick = showHelpModal;
+  document.getElementById("btnAchievements").onclick = () => { activeDeckTab = "quest"; renderDeck(); };
+
+  document.getElementById("btnSound").onclick = function () {
+    SFX.enabled = !SFX.enabled;
+    this.textContent = SFX.enabled ? "音效:开" : "音效:关";
+    if (SFX.enabled) SFX.click();
+  };
+  document.getElementById("btnCRT").onclick = function () {
+    const on = document.body.classList.toggle("crt-on");
+    this.textContent = on ? "CRT:开" : "CRT:关";
+    SFX.click();
+  };
+  document.getElementById("btnClockToggle").onclick = () => {
+    realtimeClock = !realtimeClock;
+    if (realtimeClock) {
+      realtimeTimer = setInterval(() => {
+        if (G && !G.dead && !G.combat && document.getElementById("bootModal").classList.contains("hidden") && document.getElementById("genericModal").classList.contains("hidden")) {
+          advanceTime(2, "normal");
+          renderHeader();
+          renderVitals();
+        }
+      }, 1500);
+      addLog("sys", "已切换为【实时流逝】模式（每1.5秒推进2游戏分钟，弹窗和战斗时自动暂停）。");
+    } else {
+      if (realtimeTimer) { clearInterval(realtimeTimer); realtimeTimer = null; }
+      addLog("sys", "已切换为【行动推进】模式（仅在移动、采集、制造、休息时推进时间）。");
+    }
+    renderHeader();
+  };
+
+  document.getElementById("btnMoveW").onclick = () => moveStep(0, -1);
+  document.getElementById("btnMoveS").onclick = () => moveStep(0, 1);
+  document.getElementById("btnMoveA").onclick = () => moveStep(-1, 0);
+  document.getElementById("btnMoveD").onclick = () => moveStep(1, 0);
+  document.getElementById("btnScan").onclick = radarScan;
+  document.getElementById("btnGoHome").onclick = () => handleCellClick(HOME_X, HOME_Y);
+
+  document.querySelectorAll(".deck-tab").forEach(btn => {
+    btn.onclick = () => {
+      activeDeckTab = btn.dataset.tab;
+      SFX.click();
+      renderDeck();
+    };
+  });
+
+  document.querySelectorAll("#logFilters button").forEach(btn => {
+    btn.onclick = () => {
+      activeLogFilter = btn.dataset.filter;
+      document.querySelectorAll("#logFilters button").forEach(b => b.classList.toggle("active", b === btn));
+      renderLog();
+    };
+  });
+
+  document.getElementById("btnClearLog").onclick = () => {
+    if (!G) return;
+    G.logs = [];
+    addLog("sys", "终端日志缓冲区已清屏。");
+  };
+
+  // Keyboard navigation & combat hotkeys
+  window.addEventListener("keydown", e => {
+    if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+    if (e.key === "Escape") { closeModal(); return; }
+    if (e.key === "F6") { e.preventDefault(); if (G) saveToLocal(false); return; }
+    if (!G || G.dead) return;
+    if (!document.getElementById("bootModal").classList.contains("hidden")) return;
+    if (!document.getElementById("genericModal").classList.contains("hidden")) return;
+
+    const k = e.key.toLowerCase();
+    if (G.combat) {
+      if (k === "a") combatAction("attack");
+      else if (k === "q") combatAction("skill");
+      else if (k === "w" || e.key === "ArrowUp") combatAction("forward");
+      else if (k === "s" || e.key === "ArrowDown") combatAction("backward");
+      else if (k === "d") combatAction("defend");
+      else if (k === "f") combatAction("escape");
+      return;
+    }
+
+    if (k === "w" || e.key === "ArrowUp") { e.preventDefault(); moveStep(0, -1); }
+    else if (k === "s" || e.key === "ArrowDown") { e.preventDefault(); moveStep(0, 1); }
+    else if (k === "a" || e.key === "ArrowLeft") { e.preventDefault(); moveStep(-1, 0); }
+    else if (k === "d" || e.key === "ArrowRight") { e.preventDefault(); moveStep(1, 0); }
+    else if (k === "e" || e.key === " ") { e.preventDefault(); radarScan(); }
+    else if (k === "1") { activeDeckTab = "area"; renderDeck(); }
+    else if (k === "2") { activeDeckTab = "bag"; renderDeck(); }
+    else if (k === "3") { activeDeckTab = "craft"; renderDeck(); }
+    else if (k === "4") { activeDeckTab = "quest"; renderDeck(); }
+  });
+}
+
+// Boot Sequence
+bindEvents();
+showBootModal();
+})();
 </script>
-<!--
-作者：海带酒
-微博：@薄葬子-拷问作者的良心
-e-mail:janusk@qq.com
-技术协助：@ilay
-图标提供：竹刀鱼
--->
+</body>
 </html>
-<!--

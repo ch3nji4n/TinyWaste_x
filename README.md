@@ -1,13 +1,25 @@
-# TinyWaste
+# TinyWaste — 单文件无后台复古绿屏终端版
 
-Written by my friend `mikiashiki`, a writer who's not willing to create a GitHub account.
+基于 `mikiashiki` 原作 **TinyWaste** 改造的**单文件、零依赖、无需后台服务器**废土生存游戏。
 
-This is an archive of TinyWaste web game. The creator is going to [shutdown the game](http://tinywaste.lofter.com/post/1dd2c191_10229739) and open source code, so I use my own account to do this.
+## 快速运行
 
-Thanks to `mikiashiki` for created this tiny wasteland.
+直接双击打开 [`index.html`](./index.html) 即可在任意现代浏览器中离线游玩，无需 PHP、MySQL 或任何外部 CDN。
 
+## 核心特性
 
-More information may be found in [Lofter Blog](http://tinywaste.lofter.com/).
+- **复古绿屏终端 UI**：CRT 荧光绿配色、扫描线与暗角特效（可一键开关）、Web Audio 合成终端音效（可一键静音）、分段式生命体征条。
+- **带战争迷雾的 17×13 网格交互地图**：
+  - 三级战争迷雾（未探索迷雾 / 已探索记忆 / 当前视野），视野随感知、昼夜、沙尘暴、火把、感应器与夜视仪动态变化。
+  - 支持点击邻近格探索、点击已探索格自动寻路、`WASD`/方向键移动与`空格`/`E`脉冲雷达扫描。
+  - 完整整合原版经典地标：地洞庇护所、幽暗山洞、废墟小镇、幸存者村庄、强盗据点、辐射沙漠、7 号避难所、月台镇、C2 实验场及周期性出现的旅行商队。
+- **实时终端事件日志**：按时间戳记录探索、采集、战斗、制造、剧情与天灾事件，支持分类筛选与清屏。
+- **废土生存与距离战术战斗**：
+  - 生命、饱食、水分、精力、理智、辐射六维生存系统与沙尘暴/辐射雨天灾、辐射变异。
+  - 还原 TinyWaste 标志性的距离/射程战术战斗系统（前进、后退、进攻、防御、武器技能、战中道具、逃跑）。
+  - 庇护所设施建设（撬开工作台、修理旧电脑科研、点燃熔炉、炊具烹饪、净水过滤器、深水井、室内农田、储物箱）。
+- **纯本地离线存档**：使用浏览器 `localStorage` 自动/快速存档（`F6`），并支持 Base64 存档码一键导出与导入。
 
+---
 
-
+致谢原作者 `mikiashiki` 创造了这片迷人的小小废土（[Lofter Blog](http://tinywaste.lofter.com/)）。
